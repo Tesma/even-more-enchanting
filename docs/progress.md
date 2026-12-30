@@ -1,12 +1,12 @@
 # Progress
 
-**Current phase:** 4, enchantment progression. Code complete, waiting to be tried in the game and merged.
+**Current phase:** 4 is complete. Next: 5, enchanting tables.
 
 - [x] Tiers, prices and prerequisites from data files
 - [x] Upgrade rules, each refusal with a reason
 - [x] Exact experience payment, recorded in the ledger
 - [x] Operator commands: `/evenmoreenchanting list` and `/evenmoreenchanting upgrade <enchantment>`
-- [ ] Tried in the game by the author
+- [x] Tried in the game by the author
 
 Not tested yet: a separate client receiving the config and data map from a dedicated server.
 
