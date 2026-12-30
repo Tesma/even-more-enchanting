@@ -1,18 +1,14 @@
 # Progress
 
-**Current phase:** 6 is complete. Next: 7, new enchantments and item costs.
+**Current phase:** 7 is complete. Next: 8, the interface.
 
-- [x] Recovery: remove an enchantment for 50% of what was paid
-- [x] Transfer: move an enchantment to the same kind of item for 25% of what was paid
-- [x] Both on the Master and Forbidden tables, with settings in the config
-- [x] Every known duplication route has a test
-- [x] Every vanilla enchantment has an editable price, see [balancing.md](balancing.md)
+- [x] Ricochet, Vampirism, Auto Smelter and Indestructible, each with in-game tests
+- [x] Prices can include items; transfers too, off by default
+- [x] Hard conflicts, editable next to the prices, with a setting per table to turn them off
 - [x] Screen checked in the real client with screenshots
-- [x] Tried in the game by the author
+- [x] Tried in the game by the author; returned tridents did not hit anything, fixed
 
-From the original brief, moved to Phase 7: item costs, for upgrades (Nether Star) as well as transfers. They need the same new code.
-
-Not tested yet: a separate client receiving the config and data map from a dedicated server.
+Not tested yet: real fights between two players with Ricochet, and a separate client receiving the config and data map from a dedicated server.
 
 ## Known issues
 
@@ -68,4 +64,5 @@ Two adjustments to the original brief:
 - **2026-12-30:** Phase 3 merged. Phase 4: upgrade rules, payment, prerequisites and commands.
 - **2026-12-30:** Phase 4 tried by the author and merged. Phase 5: the four enchanting tables.
 - **2026-12-30:** Phase 5 tried by the author and merged. Phase 6: recovery, transfer and exploit tests.
-- **2026-12-30:** Phase 6 tried by the author and merged.
+- **2026-12-30:** Phase 6 tried by the author and merged. Phase 7: hard conflicts, item costs and four new enchantments.
+- **2026-12-30:** Phase 7 tried by the author, trident problem fixed, merged.

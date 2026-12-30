@@ -81,7 +81,7 @@ final class UpgradeGameTests {
     }
 
     private static void refusalsHaveTheRightReason(GameTestHelper helper) {
-        TableCapabilities basic = new TableCapabilities(1, 1, 100, false, Bookshelves.NOT_NEEDED, true, true);
+        TableCapabilities basic = new TableCapabilities(1, 1, 100, false, false, Bookshelves.NOT_NEEDED, true, true);
         ItemStack sharpSword = enchanted(helper, Enchantments.SHARPNESS, 1);
 
         refuses(helper, sharpSword, Enchantments.VANISHING_CURSE, ANY, Reason.DISABLED);
@@ -108,7 +108,7 @@ final class UpgradeGameTests {
     private static void conflictsCanBeBypassed(GameTestHelper helper) {
         ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
         ItemStack sword = enchanted(helper, Enchantments.SHARPNESS, 1);
-        TableCapabilities forbidden = new TableCapabilities(4, 255, 50, true, Bookshelves.NOT_NEEDED, true, true);
+        TableCapabilities forbidden = new TableCapabilities(4, 255, 50, true, false, Bookshelves.NOT_NEEDED, true, true);
         Holder<Enchantment> smite = enchantment(helper, Enchantments.SMITE);
 
         long normalPrice = ProgressionData.of(smite).cost().pointsFor(1);

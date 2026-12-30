@@ -2,7 +2,7 @@
 
 ## Enchantment prices, tiers and prerequisites
 
-File: [`progression.json`](../src/main/resources/data/evenmoreenchanting/data_maps/enchantment/progression.json). It lists every vanilla enchantment except curses.
+File: [`progression.json`](../src/main/resources/data/evenmoreenchanting/data_maps/enchantment/progression.json). It lists our own enchantments and every vanilla enchantment except curses.
 
 ```json
 "minecraft:fortune": {
@@ -18,6 +18,8 @@ File: [`progression.json`](../src/main/resources/data/evenmoreenchanting/data_ma
 | `base` | XP points for level I |
 | `per_level_above_first` | How much more each further level costs than the one before. Optional, default 0 |
 | `requires` | What the item must have first. Optional |
+| `items` | Items used up by **every** level, for example `[{ "item": "minecraft:nether_star", "count": 1 }]`. `count` is optional, default 1 |
+| `hard_conflicts` | Enchantments that can never share the item, not even at the Forbidden table, for example `["minecraft:fortune"]`. Listing the pair on one side is enough |
 | `enabled` | `false` takes it out of all tables. Optional, default `true` |
 
 In the example, level I costs 200 points, II costs 400 and III costs 600.
@@ -34,6 +36,16 @@ After changing prices, run:
 
 The test `shipped_prices_beat_grindstone` fails if a price is so low that players could earn XP with a grindstone. `shipped_prerequisites_can_be_met` fails if a prerequisite is impossible.
 
+## Strength of our own enchantments
+
+Files: [`enchantment/`](../src/main/resources/data/evenmoreenchanting/enchantment/). Restart the world to see a change.
+
+| Enchantment | Value |
+|---|---|
+| Vampirism | `life_steal`: `base` for level I and `per_level_above_first`. 0.05 means 5% of the damage |
+| Ricochet | `returned_melee_damage`, 0.25 means 25%; `returns_projectiles` |
+| All | `max_level`, and `supported_items` for which items accept it |
+
 ## Tables, recovery and transfer
 
 These are settings, so they change without touching code. In development the file is `run/config/evenmoreenchanting-synced.toml`; on a server it is in the `config` folder.
@@ -41,8 +53,8 @@ These are settings, so they change without touching code. In development the fil
 | Section | Settings |
 |---|---|
 | (top) | Price of enchantments from mods that have no entry above |
-| `tables` | Bookshelves for the highest level, and per table: tiers, levels, price in percent, conflicts, transfer, recovery |
-| `transfer_and_recovery` | XP returned (50%), transfer price (25%), refund for levels that were not bought (0), same kind of item only (true) |
+| `tables` | Bookshelves for the highest level, and per table: tiers, levels, price in percent, conflicts, hard conflicts (`ignores_hard_conflicts`), transfer, recovery |
+| `transfer_and_recovery` | XP returned (50%), transfer price (25%), item for a transfer (none), refund for levels that were not bought (0), same kind of item only (true) |
 
 An existing config file keeps its values when the defaults in the code change. Delete the file to get the new defaults.
 

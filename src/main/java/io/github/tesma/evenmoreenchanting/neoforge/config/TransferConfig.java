@@ -1,8 +1,14 @@
 package io.github.tesma.evenmoreenchanting.neoforge.config;
 
+import io.github.tesma.evenmoreenchanting.core.progression.ItemCost;
 import io.github.tesma.evenmoreenchanting.core.transfer.TransferRules;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import io.github.tesma.evenmoreenchanting.neoforge.ItemKinds;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Rules for moving enchantments and getting experience back. Part of the config file built by {@link ProgressionConfig}. */
@@ -12,6 +18,8 @@ public final class TransferConfig {
     private final ModConfigSpec.IntValue recoveryPercent;
     private final ModConfigSpec.IntValue costPercent;
     private final ModConfigSpec.IntValue unrecordedRefund;
+    private final ModConfigSpec.ConfigValue<String> item;
+    private final ModConfigSpec.IntValue itemCount;
     private final ModConfigSpec.BooleanValue sameKindOnly;
 
     TransferConfig(ModConfigSpec.Builder builder) {
@@ -30,6 +38,14 @@ public final class TransferConfig {
                         "Levels that were not bought count with their normal price.")
                 .translation(KEY + "cost_percent")
                 .defineInRange("transfer_cost_percent", 25, 0, 10_000);
+        item = builder
+                .comment("Item used up by every transfer, such as minecraft:diamond. Empty for none.")
+                .translation(KEY + "item")
+                .define("transfer_item", "", value -> value instanceof String id && (id.isEmpty() || findItem(id).isPresent()));
+        itemCount = builder
+                .comment("How many of that item a transfer uses up.")
+                .translation(KEY + "item_count")
+                .defineInRange("transfer_item_count", 1, 1, 64);
         sameKindOnly = builder
                 .comment("Whether enchantments only move between the same kind of item, such as sword to sword.",
                         "If false, any item that accepts the enchantment can receive it.")
@@ -38,9 +54,17 @@ public final class TransferConfig {
         builder.pop();
     }
 
+    private static Optional<Item> findItem(String id) {
+        return Optional.ofNullable(Identifier.tryParse(id)).flatMap(BuiltInRegistries.ITEM::getOptional);
+    }
+
+    private List<ItemCost> transferItems() {
+        return findItem(item.get()).map(found -> List.of(new ItemCost(found, itemCount.getAsInt()))).orElse(List.of());
+    }
+
     public TransferRules rules(UpgradeRules upgrades) {
         boolean restricted = sameKindOnly.getAsBoolean();
         return new TransferRules(upgrades, (source, target) -> !restricted || ItemKinds.same(source, target),
-                recoveryPercent.getAsInt(), costPercent.getAsInt(), unrecordedRefund.getAsInt());
+                recoveryPercent.getAsInt(), costPercent.getAsInt(), transferItems(), unrecordedRefund.getAsInt());
     }
 }

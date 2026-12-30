@@ -39,19 +39,16 @@ public final class EnchantmentTransfers {
         return result;
     }
 
-    /** Players in creative mode do not pay. */
     public static ActionResult checkTransfer(Player player, ItemStack source, ItemStack target, Holder<Enchantment> enchantment, TableCapabilities table) {
-        boolean free = player.hasInfiniteMaterials();
-        ActionResult result = rules(player.registryAccess()).checkTransfer(source, EnchantedItems.ledger(source), target, enchantment, table,
-                free ? Long.MAX_VALUE : PlayerExperience.points(player));
-        return free && result instanceof Allowed allowed ? new Allowed(allowed.level(), 0) : result;
+        return Payment.priceFor(player, rules(player.registryAccess())
+                .checkTransfer(source, EnchantedItems.ledger(source), target, enchantment, table, Payment.budget(player)));
     }
 
     /** Moves the enchantment and its payments. The fee is not recorded, so it can never be refunded. */
     public static ActionResult transfer(ServerPlayer player, ItemStack source, ItemStack target, Holder<Enchantment> enchantment, TableCapabilities table) {
         ActionResult result = checkTransfer(player, source, target, enchantment, table);
         if (result instanceof Allowed allowed) {
-            PlayerExperience.spend(player, allowed.points());
+            Payment.take(player, allowed);
             EnchantmentLedger sourceLedger = EnchantedItems.ledger(source);
             EnchantmentLedger targetLedger = EnchantedItems.ledger(target).withPaymentsFrom(sourceLedger, key(enchantment));
             EnchantedItems.setLevel(source, enchantment, 0);

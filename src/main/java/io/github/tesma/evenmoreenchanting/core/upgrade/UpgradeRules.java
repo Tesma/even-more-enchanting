@@ -32,18 +32,16 @@ public record UpgradeRules(
         Function<Holder<Enchantment>, EnchantmentProgression> progression,
         BiPredicate<ItemStack, Holder<Enchantment>> supports) {
 
-    /** Checks an upgrade, including whether {@code availablePoints} can pay for it. */
-    public ActionResult check(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table, long availablePoints) {
+    /** Checks an upgrade, including whether the budget can pay for it. */
+    public ActionResult check(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table, Budget budget) {
         ActionResult result = checkIgnoringCost(item, enchantment, table);
-        if (result instanceof Allowed allowed && allowed.points() > availablePoints) {
-            return refuse(Reason.NOT_ENOUGH_EXPERIENCE,
-                    Enchantment.getFullname(enchantment, allowed.level()), allowed.points(), availablePoints);
-        }
-        return result;
+        return result instanceof Allowed price
+                ? budget.afford(price, Enchantment.getFullname(enchantment, price.level()))
+                : result;
     }
 
     /** Checks everything except the price. */
-    public ActionResult checkIgnoringCost(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
+    private ActionResult checkIgnoringCost(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
         EnchantmentProgression rules = progression.apply(enchantment);
         Component name = enchantment.value().description();
         Optional<Refused> basicProblem = basicProblem(item, enchantment, rules);
@@ -71,7 +69,7 @@ public record UpgradeRules(
         if (problem.isPresent()) {
             return problem.get();
         }
-        return new Allowed(newLevel, table.adjustCost(rules.cost().pointsFor(newLevel)));
+        return new Allowed(newLevel, table.adjustCost(rules.cost().pointsFor(newLevel)), rules.items());
     }
 
     /** Checks whether an item could receive an enchantment from another item. The price is up to the caller. */
@@ -117,14 +115,23 @@ public record UpgradeRules(
         if (missing.isPresent()) {
             return Optional.of(refuse(Reason.MISSING_PREREQUISITE, name, missing.get()));
         }
-        if (!table.ignoresConflicts()) {
-            for (Holder<Enchantment> other : current.keySet()) {
-                if (!other.equals(enchantment) && !Enchantment.areCompatible(enchantment, other)) {
-                    return Optional.of(refuse(Reason.CONFLICT, name, other.value().description()));
-                }
+        for (Holder<Enchantment> other : current.keySet()) {
+            if (other.equals(enchantment)) {
+                continue;
+            }
+            if (!table.ignoresHardConflicts() && isHardConflict(enchantment, other)) {
+                return Optional.of(refuse(Reason.HARD_CONFLICT, name, other.value().description()));
+            }
+            if (!table.ignoresConflicts() && !Enchantment.areCompatible(enchantment, other)) {
+                return Optional.of(refuse(Reason.CONFLICT, name, other.value().description()));
             }
         }
         return Optional.empty();
+    }
+
+    private boolean isHardConflict(Holder<Enchantment> first, Holder<Enchantment> second) {
+        return progression.apply(first).hardConflicts().stream().anyMatch(second::is)
+                || progression.apply(second).hardConflicts().stream().anyMatch(first::is);
     }
 
     /** Enchanted books accept every enchantment, which would make an enchantment's list of items meaningless. */

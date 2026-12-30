@@ -51,7 +51,7 @@ final class TableGameTests {
         // Compares with the defaults in TableTier, so this does not need updating after rebalancing.
         for (TableTier tier : TableTier.values()) {
             helper.assertValueEqual(ProgressionConfig.TABLES.capabilities(tier, 3),
-                    new TableCapabilities(tier.defaultMaxTier(), tier.defaultMaxLevel(), tier.defaultCostPercent(), tier.ignoresConflictsByDefault(),
+                    new TableCapabilities(tier.defaultMaxTier(), tier.defaultMaxLevel(), tier.defaultCostPercent(), tier.ignoresConflictsByDefault(), false,
                             new Bookshelves(3, 15), tier.movesEnchantmentsByDefault(), tier.movesEnchantmentsByDefault()), tier + " table");
         }
         helper.succeed();

@@ -21,7 +21,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = EvenMoreEnchanting.MOD_ID)
 final class GameTestRegistration {
     private static final Identifier EMPTY_STRUCTURE = Identifier.withDefaultNamespace("empty");
-    private static final int MAX_TICKS = 20;
+    private static final int MAX_TICKS = 100;
 
     private GameTestRegistration() {}
 
@@ -30,6 +30,7 @@ final class GameTestRegistration {
         tests.putAll(UpgradeGameTests.TESTS);
         tests.putAll(TableGameTests.TESTS);
         tests.putAll(TransferGameTests.TESTS);
+        tests.putAll(NewEnchantmentGameTests.TESTS);
         return tests;
     }
 

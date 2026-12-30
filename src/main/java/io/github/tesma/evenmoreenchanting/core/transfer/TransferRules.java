@@ -5,12 +5,15 @@ import static io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.refus
 import com.google.common.math.LongMath;
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
+import io.github.tesma.evenmoreenchanting.core.progression.ItemCost;
 import io.github.tesma.evenmoreenchanting.core.progression.LevelCost;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
+import io.github.tesma.evenmoreenchanting.core.upgrade.Budget;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.BiPredicate;
@@ -33,6 +36,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
  * @param sameKind            whether enchantments may move between two items, such as sword to sword
  * @param recoveryPercent     share of the paid points that comes back
  * @param transferCostPercent price of a transfer, compared to what the enchantment cost
+ * @param transferItems       items used up by every transfer
  * @param unrecordedRefund    points returned per level that was not bought at one of our tables
  */
 public record TransferRules(
@@ -40,6 +44,7 @@ public record TransferRules(
         BiPredicate<ItemStack, ItemStack> sameKind,
         int recoveryPercent,
         int transferCostPercent,
+        List<ItemCost> transferItems,
         int unrecordedRefund) {
 
     /** Enchantments that can never be taken off an item, such as curses. */
@@ -75,7 +80,7 @@ public record TransferRules(
     }
 
     public ActionResult checkTransfer(ItemStack source, EnchantmentLedger ledger, ItemStack target, Holder<Enchantment> enchantment,
-            TableCapabilities table, long availablePoints) {
+            TableCapabilities table, Budget budget) {
         if (!table.allowsTransfer()) {
             return refuse(Reason.WRONG_TABLE);
         }
@@ -94,12 +99,8 @@ public record TransferRules(
         if (!(receiving instanceof Allowed)) {
             return receiving;
         }
-        long cost = transferCost(ledger, enchantment, level);
-        if (cost > availablePoints) {
-            return refuse(Reason.NOT_ENOUGH_EXPERIENCE, Component.translatable(EvenMoreEnchanting.MOD_ID + ".transferring",
-                    Enchantment.getFullname(enchantment, level)), cost, availablePoints);
-        }
-        return new Allowed(level, cost);
+        Component purchase = Component.translatable(EvenMoreEnchanting.MOD_ID + ".transferring", Enchantment.getFullname(enchantment, level));
+        return budget.afford(new Allowed(level, transferCost(ledger, enchantment, level), transferItems), purchase);
     }
 
     /** Levels that were not bought, such as from loot, count with their normal price. Otherwise moving them would be free. */
