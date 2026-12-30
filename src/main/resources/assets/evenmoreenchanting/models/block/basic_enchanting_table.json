@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/enchanting_table",
+  "textures": {
+    "particle": "minecraft:block/oak_planks",
+    "bottom": "minecraft:block/oak_planks",
+    "top": "evenmoreenchanting:block/basic_enchanting_table_top",
+    "side": "evenmoreenchanting:block/basic_enchanting_table_side"
+  }
+}

@@ -20,6 +20,7 @@ public sealed interface UpgradeResult {
         MAX_LEVEL,
         TIER_TOO_LOW,
         TABLE_LEVEL,
+        MISSING_BOOKSHELVES,
         MISSING_PREREQUISITE,
         CONFLICT,
         NOT_ENOUGH_EXPERIENCE

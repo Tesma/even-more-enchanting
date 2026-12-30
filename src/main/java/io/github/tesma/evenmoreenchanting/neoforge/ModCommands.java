@@ -6,12 +6,10 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult;
+import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Allowed;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
-import java.util.Comparator;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -56,16 +54,11 @@ final class ModCommands {
         };
     }
 
-    /** Shows the next level of every enchantment that fits the held item, cheapest tier first. */
+    /** Shows the next level of every enchantment that fits the held item, lowest tier first. */
     private static int list(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ItemStack item = heldItem(player);
-        List<Component> lines = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
-                .sorted(Comparator.<Holder.Reference<Enchantment>>comparingInt(enchantment -> ProgressionData.of(enchantment).tier())
-                        .thenComparing(enchantment -> enchantment.key().identifier()))
-                .map(enchantment -> describe(enchantment, EnchantmentUpgrader.check(player, item, enchantment, TableCapabilities.UNRESTRICTED)))
-                .filter(line -> line != null)
-                .toList();
+        List<Component> lines = EnchantmentUpgrader.offers(player, item, TableCapabilities.UNRESTRICTED).stream().map(ModCommands::describe).toList();
 
         if (lines.isEmpty()) {
             source.sendSuccess(() -> Component.translatable(KEY + "list.none"), false);
@@ -80,13 +73,11 @@ final class ModCommands {
         return lines.size();
     }
 
-    /** One line of the list, or null for enchantments that have nothing to do with the item. */
-    private static Component describe(Holder<Enchantment> enchantment, UpgradeResult result) {
-        return switch (result) {
-            case Refused refused when refused.reason() == Reason.DISABLED || refused.reason() == Reason.NOT_APPLICABLE -> null;
+    private static Component describe(Offer offer) {
+        return switch (offer.result()) {
             case Refused refused -> refused.message().copy().withStyle(ChatFormatting.DARK_GRAY);
             case Allowed allowed -> Component.translatable(KEY + "list.available",
-                            Enchantment.getFullname(enchantment, allowed.newLevel()), allowed.cost(), ProgressionData.of(enchantment).tier())
+                            Enchantment.getFullname(offer.enchantment(), allowed.newLevel()), allowed.cost(), offer.tier())
                     .withStyle(ChatFormatting.GREEN);
         };
     }

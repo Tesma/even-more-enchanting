@@ -4,6 +4,7 @@ import static io.github.tesma.evenmoreenchanting.gametest.CoreGameTests.enchantm
 
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.progression.Prerequisite;
+import io.github.tesma.evenmoreenchanting.core.table.Bookshelves;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Allowed;
@@ -78,7 +79,7 @@ final class UpgradeGameTests {
     }
 
     private static void refusalsHaveTheRightReason(GameTestHelper helper) {
-        TableCapabilities basic = new TableCapabilities(1, 1, 100, false);
+        TableCapabilities basic = new TableCapabilities(1, 1, 100, false, Bookshelves.NOT_NEEDED);
         ItemStack sharpSword = enchanted(helper, Enchantments.SHARPNESS, 1);
 
         refuses(helper, sharpSword, Enchantments.VANISHING_CURSE, ANY, Reason.DISABLED);
@@ -105,7 +106,7 @@ final class UpgradeGameTests {
     private static void conflictsCanBeBypassed(GameTestHelper helper) {
         ServerPlayer player = player(helper, GameType.SURVIVAL, 30);
         ItemStack sword = enchanted(helper, Enchantments.SHARPNESS, 1);
-        TableCapabilities forbidden = new TableCapabilities(4, 255, 50, true);
+        TableCapabilities forbidden = new TableCapabilities(4, 255, 50, true, Bookshelves.NOT_NEEDED);
         Holder<Enchantment> smite = enchantment(helper, Enchantments.SMITE);
 
         long normalPrice = ProgressionData.of(smite).cost().pointsFor(1);

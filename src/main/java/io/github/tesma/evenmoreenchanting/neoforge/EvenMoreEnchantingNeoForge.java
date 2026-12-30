@@ -2,6 +2,7 @@ package io.github.tesma.evenmoreenchanting.neoforge;
 
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.neoforge.config.ProgressionConfig;
+import io.github.tesma.evenmoreenchanting.neoforge.table.ModTables;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -13,6 +14,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class EvenMoreEnchantingNeoForge {
     public EvenMoreEnchantingNeoForge(IEventBus modBus, ModContainer container) {
         ModDataComponents.REGISTER.register(modBus);
+        ModTables.register(modBus);
         modBus.addListener(ProgressionData::register);
         container.registerConfig(ModConfig.Type.SYNCED, ProgressionConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(ModCommands::register);

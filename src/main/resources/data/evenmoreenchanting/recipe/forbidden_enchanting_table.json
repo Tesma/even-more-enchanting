@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:sculk_catalyst",
+    "N": "minecraft:netherite_ingot",
+    "E": "minecraft:echo_shard",
+    "T": "evenmoreenchanting:master_enchanting_table"
+  },
+  "pattern": [
+    "ESE",
+    "NTN",
+    "E E"
+  ],
+  "result": {
+    "id": "evenmoreenchanting:forbidden_enchanting_table"
+  }
+}

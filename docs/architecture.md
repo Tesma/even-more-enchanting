@@ -10,7 +10,7 @@ Each piece of information about an enchantment lives in the place Minecraft or N
 |---|---|---|
 | Name, max level, applicable items, incompatibilities, vanilla-style effects | Vanilla enchantment JSON: `data/<ns>/enchantment/*.json` | World restart |
 | Our tier, XP cost curve, item requirements, prerequisites, enabled flag | NeoForge **data map** attached to the enchantment registry | `/reload` |
-| Table capabilities (max tier, cost multiplier, transfer…) | Datapack registry `table_tier` | World restart |
+| Table capabilities (max tier, max level, price, conflicts, bookshelves) | NeoForge **synced config**, section `tables` (D17) | File save |
 | Global rules (recovery %, transfer restriction mode) | NeoForge **synced config** (TOML, decided by the server and sent to clients) | File save |
 | Tooltips, particles, UI preferences | NeoForge **client config** | File save |
 | What was actually paid for the enchantments on an item | **Data component** on the item stack (the ledger) | Saved with the item |
@@ -33,20 +33,20 @@ One Gradle module for now (D2). `<root>` is `io.github.tesma.evenmoreenchanting`
 │   ├── upgrade/     "Can this be upgraded, at what price, and if not, why?"
 │   ├── ledger/      What was paid, per enchantment and level; recovery calculation
 │   ├── transfer/    Transfer rules and conflict resolution
-│   ├── table/       TableTier: a record of capabilities
+│   ├── table/       The four tables, what a table can do, bookshelf rule
 │   └── xp/          Conversion between XP points and XP levels
 ├── enchantment/     Our effect components and behaviours (Ricochet, Vampirism…)
-├── world/           Table block, block entity, menu; calls core, holds no rules
-├── network/         Payloads: client sends a request, server validates and applies it
-├── client/          Screens, tooltips. Never loaded on a dedicated server
-├── neoforge/        Mod entry point, registration, config, data maps, event listeners
+├── neoforge/        Mod entry point, registration, data maps, commands, applying upgrades
+│   ├── config/      Config files
+│   ├── table/       Table block and menu; calls core, holds no rules
+│   └── client/      Screens, tooltips. Never loaded on a dedicated server
 ├── compat/          One class per optional integration
 └── datagen/         Generates JSON: enchantments, tags, recipes, lang
 ```
 
 Tests: `src/test` holds unit tests, which run on every build. `src/gametest` holds tests that need a running game (`gradlew runGameTestServer`); it is never packed into the JAR.
 
-Dependencies point one way: `neoforge`, `world`, `network`, `client` → `core`. `core` depends on none of them.
+Dependencies point one way: `neoforge` → `core`. `core` depends on none of them.
 
 `core` **may** use vanilla classes such as `Holder<Enchantment>`, because they are the same on Fabric. It may not use `net.neoforged.*`. Pure arithmetic (costs, ledger, XP) should avoid vanilla classes too, so it can be unit tested without starting the game.
 
@@ -58,7 +58,7 @@ sequenceDiagram
     participant S as Server menu
     participant P as core/progression
     participant I as Item stack
-    C->>S: "Upgrade Sharpness" (enchantment id only)
+    C->>S: "Upgrade Sharpness" (vanilla menu button click, enchantment number only)
     S->>P: item, table tier, player XP, inventory
     P-->>S: allowed + cost, or a reason for refusal
     S->>I: set enchantment level, append to ledger
@@ -72,7 +72,7 @@ The client never sends a cost or a level. It sends an intention, and the server 
 
 - **An enchantment using existing effects:** enchantment JSON + data map entry + `.desc` line. No Java.
 - **An enchantment with new behaviour:** the same, plus one effect component and its listener in `enchantment/`.
-- **A fifth table:** one `table_tier` JSON, plus a block, recipe and textures. Blocks are registered at startup, so this part always needs code.
+- **A fifth table:** one line in `TableTier`, plus recipe, loot table, model, textures and name. Block, item, menu and config section follow automatically.
 
 ## Hard problems
 

@@ -9,11 +9,12 @@ import com.google.common.math.LongMath;
  * @param maxLevel         highest enchantment level it can reach; the enchantment's own maximum still applies
  * @param costPercent      price compared to normal: 100 is unchanged, 150 is half as much again
  * @param ignoresConflicts whether it can combine enchantments that normally exclude each other
+ * @param bookshelves     the bookshelves around it, which limit the level
  */
-public record TableCapabilities(int maxTier, int maxLevel, int costPercent, boolean ignoresConflicts) {
+public record TableCapabilities(int maxTier, int maxLevel, int costPercent, boolean ignoresConflicts, Bookshelves bookshelves) {
     /** Every tier and level at the normal price, with conflicts respected. */
     public static final TableCapabilities UNRESTRICTED =
-            new TableCapabilities(Integer.MAX_VALUE, Integer.MAX_VALUE, 100, false);
+            new TableCapabilities(Integer.MAX_VALUE, Integer.MAX_VALUE, 100, false, Bookshelves.NOT_NEEDED);
 
     public TableCapabilities {
         if (maxTier < 1 || maxLevel < 1 || costPercent < 0) {

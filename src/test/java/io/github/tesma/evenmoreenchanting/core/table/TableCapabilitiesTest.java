@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class TableCapabilitiesTest {
     private static TableCapabilities withCost(int percent) {
-        return new TableCapabilities(1, 1, percent, false);
+        return new TableCapabilities(1, 1, percent, false, Bookshelves.NOT_NEEDED);
     }
 
     @ParameterizedTest
@@ -25,8 +25,8 @@ class TableCapabilitiesTest {
 
     @Test
     void invalidTablesAreRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new TableCapabilities(0, 1, 100, false));
-        assertThrows(IllegalArgumentException.class, () -> new TableCapabilities(1, 0, 100, false));
+        assertThrows(IllegalArgumentException.class, () -> new TableCapabilities(0, 1, 100, false, Bookshelves.NOT_NEEDED));
+        assertThrows(IllegalArgumentException.class, () -> new TableCapabilities(1, 0, 100, false, Bookshelves.NOT_NEEDED));
         assertThrows(IllegalArgumentException.class, () -> withCost(-1));
     }
 }

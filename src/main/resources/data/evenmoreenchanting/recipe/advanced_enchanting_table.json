@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:book",
+    "D": "minecraft:diamond",
+    "O": "minecraft:obsidian",
+    "T": "evenmoreenchanting:basic_enchanting_table"
+  },
+  "pattern": [
+    "OBO",
+    "DTD",
+    "O O"
+  ],
+  "result": {
+    "id": "evenmoreenchanting:advanced_enchanting_table"
+  }
+}

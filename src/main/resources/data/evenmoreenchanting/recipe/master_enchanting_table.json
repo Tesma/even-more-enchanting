@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "minecraft:diamond_block",
+    "N": "minecraft:netherite_ingot",
+    "C": "minecraft:crying_obsidian",
+    "T": "evenmoreenchanting:advanced_enchanting_table"
+  },
+  "pattern": [
+    "CDC",
+    "NTN",
+    "C C"
+  ],
+  "result": {
+    "id": "evenmoreenchanting:master_enchanting_table"
+  }
+}

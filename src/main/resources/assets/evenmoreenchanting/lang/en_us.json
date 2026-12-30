@@ -14,5 +14,21 @@
   "commands.evenmoreenchanting.list.none": "Nothing can be applied to this item",
   "commands.evenmoreenchanting.list.header": "You have %s experience points. Upgrades for %s:",
   "commands.evenmoreenchanting.list.available": "%s: %s points, tier %s",
-  "commands.evenmoreenchanting.list.paid": "Already paid for this item: %s points"
+  "commands.evenmoreenchanting.list.paid": "Already paid for this item: %s points",
+  "block.evenmoreenchanting.basic_enchanting_table": "Basic Enchanting Table",
+  "block.evenmoreenchanting.advanced_enchanting_table": "Advanced Enchanting Table",
+  "block.evenmoreenchanting.master_enchanting_table": "Master Enchanting Table",
+  "block.evenmoreenchanting.forbidden_enchanting_table": "Forbidden Enchanting Table",
+  "evenmoreenchanting.configuration.tables.title": "Enchanting tables",
+  "evenmoreenchanting.configuration.tables.bookshelves_for_max_level": "Bookshelves for maximum level",
+  "evenmoreenchanting.configuration.tables.max_tier": "Highest enchantment tier",
+  "evenmoreenchanting.configuration.tables.max_level": "Highest enchantment level",
+  "evenmoreenchanting.configuration.tables.cost_percent": "Price in percent",
+  "evenmoreenchanting.configuration.tables.ignores_conflicts": "Ignore conflicts",
+  "evenmoreenchanting.refusal.missing_bookshelves": "%s needs %s bookshelves around the table",
+  "gui.evenmoreenchanting.insert_item": "Place an item on the left to see its enchantments",
+  "gui.evenmoreenchanting.experience": "Your XP: %s",
+  "gui.evenmoreenchanting.bookshelves": "Bookshelves: %s/%s",
+  "gui.evenmoreenchanting.price": "%s XP points",
+  "gui.evenmoreenchanting.tier": "Tier %s"
 }

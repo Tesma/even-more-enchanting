@@ -1,18 +1,19 @@
 # Progress
 
-**Current phase:** 4 is complete. Next: 5, enchanting tables.
+**Current phase:** 5, enchanting tables. Code complete, waiting to be tried by the author and merged.
 
-- [x] Tiers, prices and prerequisites from data files
-- [x] Upgrade rules, each refusal with a reason
-- [x] Exact experience payment, recorded in the ledger
-- [x] Operator commands: `/evenmoreenchanting list` and `/evenmoreenchanting upgrade <enchantment>`
-- [x] Tried in the game by the author
+- [x] Four tables sharing one block class, one menu and one screen
+- [x] Settings per table in the config
+- [x] Bookshelves limit the level
+- [x] Recipes, drops, recipe unlocks, placeholder textures
+- [x] Screen checked in the real client with screenshots
+- [ ] Tried in the game by the author
 
 Not tested yet: a separate client receiving the config and data map from a dedicated server.
 
 ## Known issues
 
-- **GitHub build never starts:** the first run stayed queued without getting a runner, cause unknown. Until it works, `gradlew build` and `gradlew runGameTestServer` must pass locally before merging into `main`. Fix before accepting outside contributions or releasing.
+- **GitHub build never starts:** every run so far stayed queued without getting a runner. On 2026-12-30 GitHub reported problems with Actions, the likely cause. Until it works, `gradlew build` and `gradlew runGameTestServer` must pass locally before merging into `main`. Fix before accepting outside contributions or releasing.
 - **Do not use `Player#totalExperience` to check what a player can afford:** spending levels does not lower it. Calculate from the current level and progress instead.
 - **NeoForge renamed its config types:** `SERVER` is now `SYNCED` and `COMMON` is now `LOCAL`. The documentation site still uses the old names.
 
@@ -40,7 +41,7 @@ If Gradle reports "No defined toolchain download url", it did not find your Java
 | 2. Environment | IDE, MDK project, Git, GitHub, CI build | 1 | Client and dedicated server start with our empty mod |
 | 3. Core | Registration, config, data map, ledger component, tests | 2 | JUnit and one game test run in CI |
 | 4. Progression | Tiers, costs, prerequisites, upgrade operation | 3 | Upgrading works through a debug command |
-| 5. Tables | `table_tier`, one block/menu, then the other three | 4 | All four tables work with a plain screen |
+| 5. Tables | Table settings, one block/menu, then the other three | 4 | All four tables work with a plain screen |
 | 6. Transfer and recovery | Transfer rules, refunds, exploit tests | 4, 5 | Every duplication route has a test |
 | 7. New enchantments | Indestructible, Vampirism, Auto Smelter, Ricochet | 3 (tier rules: 4) | Each has game tests |
 | 8. Interface | Tree screen, tooltips, localization | 4, 5, 6 | Usable without commands |
@@ -58,3 +59,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Mod confirmed in the client by the author; code published on GitHub. Phase 3 started with tests and XP conversion.
 - **2026-12-30:** Added the ledger, progression data map, config and in-game tests.
 - **2026-12-30:** Phase 3 merged. Phase 4: upgrade rules, payment, prerequisites and commands.
+- **2026-12-30:** Phase 4 tried by the author and merged. Phase 5: the four enchanting tables.

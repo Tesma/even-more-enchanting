@@ -67,6 +67,10 @@ public record UpgradeRules(
         if (newLevel > table.maxLevel()) {
             return refuse(Reason.TABLE_LEVEL, name);
         }
+        int bookshelves = table.bookshelves().neededFor(newLevel, enchantment.value().getMaxLevel());
+        if (bookshelves > table.bookshelves().power()) {
+            return refuse(Reason.MISSING_BOOKSHELVES, Enchantment.getFullname(enchantment, newLevel), bookshelves);
+        }
 
         Optional<Component> missing = missingPrerequisite(item, current, rules);
         if (missing.isPresent()) {

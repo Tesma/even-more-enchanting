@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/enchanting_table",
+  "textures": {
+    "particle": "minecraft:block/obsidian",
+    "bottom": "minecraft:block/obsidian",
+    "top": "evenmoreenchanting:block/advanced_enchanting_table_top",
+    "side": "evenmoreenchanting:block/advanced_enchanting_table_side"
+  }
+}

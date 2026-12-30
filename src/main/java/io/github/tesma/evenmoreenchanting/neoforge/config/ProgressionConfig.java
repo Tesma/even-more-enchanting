@@ -13,6 +13,8 @@ public final class ProgressionConfig {
             .translation("evenmoreenchanting.configuration.fallback_points_per_anvil_cost")
             .defineInRange("fallback_points_per_anvil_cost", 50, 0, 1_000_000);
 
+    public static final TableConfig TABLES = new TableConfig(BUILDER);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ProgressionConfig() {}

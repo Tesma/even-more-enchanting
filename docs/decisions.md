@@ -63,3 +63,13 @@ Books accept every enchantment, so they would bypass each enchantment's list of 
 
 ### D16. Paying experience does not fire NeoForge's experience events: Accepted
 Those events let other mods cancel or change the amount, which could make an upgrade free. The exact price is always taken.
+
+### D17. Table settings are in the config, not in datapacks: Accepted, changes the original plan
+The architecture first planned a datapack registry named `table_tier`. The four tables are fixed blocks, so a registry would add complexity without allowing new tables. A config file is easier for server owners and applies without restarting the world.
+The cost: a datapack cannot change the tables. This can be revisited if modpack authors ask for it.
+
+### D18. The four tables: Accepted by the author, balance provisional
+Each table is crafted from the one before it. Defaults: Basic sells tier 1 at level I for 150% of the price. Advanced sells tiers 1-2 at 100%. Master sells tiers 1-3 at 85%. Forbidden sells tiers 1-4 at 70% and ignores conflicts.
+
+### D19. Bookshelves: Accepted by the author
+Level I needs none and the highest level needs 15. Levels in between need a proportional share, rounded up.

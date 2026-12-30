@@ -2,10 +2,15 @@ package io.github.tesma.evenmoreenchanting.neoforge;
 
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
+import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Allowed;
+import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Reason;
+import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -33,6 +38,16 @@ public final class EnchantmentUpgrader {
             return result instanceof Allowed allowed ? new Allowed(allowed.newLevel(), 0) : result;
         }
         return rules.check(item, enchantment, table, PlayerExperience.points(player));
+    }
+
+    /** Every enchantment that fits the item, lowest tier first, including those that cannot be bought right now. */
+    public static List<Offer> offers(Player player, ItemStack item, TableCapabilities table) {
+        return player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
+                .map(enchantment -> new Offer(enchantment, ProgressionData.of(enchantment).tier(), check(player, item, enchantment, table)))
+                .filter(offer -> !(offer.result() instanceof Refused refused
+                        && (refused.reason() == Reason.DISABLED || refused.reason() == Reason.NOT_APPLICABLE)))
+                .sorted(Comparator.comparingInt(Offer::tier).thenComparing(offer -> offer.enchantment().getRegisteredName()))
+                .toList();
     }
 
     /** Raises the enchantment by one level if allowed. A refused upgrade changes nothing. */

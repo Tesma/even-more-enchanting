@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/enchanting_table",
+  "textures": {
+    "particle": "minecraft:block/sculk",
+    "bottom": "minecraft:block/sculk",
+    "top": "evenmoreenchanting:block/forbidden_enchanting_table_top",
+    "side": "evenmoreenchanting:block/forbidden_enchanting_table_side"
+  }
+}

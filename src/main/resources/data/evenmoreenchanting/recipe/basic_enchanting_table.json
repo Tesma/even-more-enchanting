@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:book",
+    "L": "minecraft:lapis_lazuli",
+    "#": "#minecraft:planks"
+  },
+  "pattern": [
+    " B ",
+    "L#L",
+    "###"
+  ],
+  "result": {
+    "id": "evenmoreenchanting:basic_enchanting_table"
+  }
+}
