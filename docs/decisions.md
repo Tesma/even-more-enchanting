@@ -105,9 +105,13 @@ Ricochet (tier 1, 300 XP), Vampirism I-III (tier 3, 600/1200/1800 XP, heals 5/10
 - Indestructible conflicts with Unbreaking and Mending, which would do nothing on such an item.
 - They only come from our tables: not from the vanilla enchanting table, villagers or loot.
 
-### D27. The tree is an indented list: Provisional
-When upgrading, each enchantment is shown below the one it requires, joined by lines. This keeps names and prices readable on small screens and needs no picture per enchantment. The lines come from `requires` in the progression data, so datapacks change the tree too.
-An enchantment that requires several others appears once, below the first of them; its tooltip lists all. Removing and transferring keep a plain list.
+### D27. The tree is a rune circle that can be dragged: Provisional
+Replaces the indented list, at the author's request (2026-12-30). The item is in the middle, and what an enchantment requires is one ring further in. Dragging moves the view, the scroll wheel zooms, and with the keyboard the arrows select and Enter confirms.
+- **Lines and frames:** gold is owned, flowing teal is within reach (also when only XP or items are missing), broken grey is locked, red conflicts. A glow means it can be bought now.
+- The lines come from `requires` in the progression data, so datapacks change the tree too. An enchantment that requires several others hangs from the first of them; its tooltip lists all.
+- Icons are normal items, set by `icon` in the progression data. Without one, a rune is shown, so enchantments of other mods work without extra files.
+- Positions are calculated by `core/tree`, without any client code. A test checks for every item in the game that nothing overlaps.
+- Removing and transferring use the same circle with only the enchantments the item has.
 
 ### D28. Descriptions on items need Shift: Provisional
 The tables always explain enchantments. On items, holding Shift shows the descriptions, because long tooltips get in the way. Each player can choose always, with Shift, or never in the client config.

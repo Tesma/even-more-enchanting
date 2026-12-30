@@ -26,11 +26,10 @@
   "evenmoreenchanting.configuration.tables.cost_percent": "Price in percent",
   "evenmoreenchanting.configuration.tables.ignores_conflicts": "Ignore conflicts",
   "evenmoreenchanting.refusal.missing_bookshelves": "%s needs %s bookshelves around the table",
-  "gui.evenmoreenchanting.insert_item": "Place an item on the left to see its enchantments",
-  "gui.evenmoreenchanting.experience": "Your XP: %s",
-  "gui.evenmoreenchanting.bookshelves": "Bookshelves: %s/%s",
+  "gui.evenmoreenchanting.insert_item": "Place an item on the left to awaken its runes",
+  "gui.evenmoreenchanting.experience": "XP",
+  "gui.evenmoreenchanting.bookshelves": "Shelves",
   "gui.evenmoreenchanting.price": "%s XP",
-  "gui.evenmoreenchanting.tier": "Tier %s",
   "evenmoreenchanting.refusal.wrong_table": "This table cannot do this",
   "evenmoreenchanting.refusal.not_present": "The item does not have %s",
   "evenmoreenchanting.refusal.not_removable": "%s cannot be removed",
@@ -117,5 +116,8 @@
   "gui.evenmoreenchanting.requirement_met": "✔ %s",
   "gui.evenmoreenchanting.requirement_missing": "✘ %s",
   "gui.evenmoreenchanting.conflicts": "Conflicts with: %s",
-  "gui.evenmoreenchanting.hard_conflicts": "Can never be combined with: %s"
+  "gui.evenmoreenchanting.hard_conflicts": "Can never be combined with: %s",
+  "gui.evenmoreenchanting.experience.tooltip": "You have %s XP points (level %s). Enchantments are paid in points.",
+  "gui.evenmoreenchanting.bookshelves.tooltip": "%s of %s bookshelves around the table. Higher levels need more of them.",
+  "gui.evenmoreenchanting.bookshelves.not_needed": "This table needs no bookshelves."
 }

@@ -30,7 +30,8 @@ One Gradle module for now (D2). `<root>` is `io.github.tesma.evenmoreenchanting`
 <root>
 ├── core/            No NeoForge imports. Checked by a test.
 │   ├── progression/ Data about each enchantment: tier, price, prerequisites
-│   ├── upgrade/     "Can this be upgraded, at what price, and if not, why?" Also arranges the tree
+│   ├── upgrade/     "Can this be upgraded, at what price, and if not, why?"
+│   ├── tree/        Arranges enchantments as a tree and places them on rings
 │   ├── ledger/      What was paid, per enchantment and level; recovery calculation
 │   ├── transfer/    Rules for recovery and transfer
 │   ├── table/       The four tables, what a table can do, bookshelf rule

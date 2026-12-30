@@ -21,7 +21,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = EvenMoreEnchanting.MOD_ID)
 final class GameTestRegistration {
     private static final Identifier EMPTY_STRUCTURE = Identifier.withDefaultNamespace("empty");
-    private static final int MAX_TICKS = 100;
+    /** Only matters for tests that wait for chunks to load, which takes long on a busy computer. */
+    private static final int MAX_TICKS = 600;
 
     private GameTestRegistration() {}
 

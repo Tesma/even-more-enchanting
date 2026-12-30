@@ -18,6 +18,7 @@ File: [`progression.json`](../src/main/resources/data/evenmoreenchanting/data_ma
 | `base` | XP points for level I |
 | `per_level_above_first` | How much more each further level costs than the one before. Optional, default 0 |
 | `requires` | What the item must have first. Optional |
+| `icon` | The item that stands for it in the tree, for example `minecraft:diamond`. Optional; without it, a rune is shown |
 | `items` | Items used up by **every** level, for example `[{ "item": "minecraft:nether_star", "count": 1 }]`. `count` is optional, default 1 |
 | `hard_conflicts` | Enchantments that can never share the item, not even at the Forbidden table, for example `["minecraft:fortune"]`. Listing the pair on one side is enough |
 | `enabled` | `false` takes it out of all tables. Optional, default `true` |
@@ -36,7 +37,7 @@ After changing prices, run:
 
 The test `shipped_prices_beat_grindstone` fails if a price is so low that players could earn XP with a grindstone. `shipped_prerequisites_can_be_met` fails if a prerequisite is impossible.
 
-Prerequisites also decide the tree in the table: an enchantment is shown below the one it requires.
+Prerequisites also decide the tree in the table: an enchantment is one ring further out than the one it requires.
 
 ## Names and descriptions
 

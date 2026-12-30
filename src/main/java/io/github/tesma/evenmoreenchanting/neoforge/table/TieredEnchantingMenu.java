@@ -37,12 +37,12 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
  * which only uses it to draw the screen.
  */
 public final class TieredEnchantingMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 230;
-    public static final int HEIGHT = 230;
-    public static final int ITEM_X = 12;
-    public static final int ITEM_Y = 20;
-    public static final int TARGET_Y = 42;
-    public static final int INVENTORY_X = 35;
+    public static final int WIDTH = 300;
+    public static final int HEIGHT = 232;
+    public static final int ITEM_X = 14;
+    public static final int ITEM_Y = 22;
+    public static final int TARGET_Y = 44;
+    public static final int INVENTORY_X = 70;
     public static final int INVENTORY_Y = 148;
 
     private static final int ITEM_SLOT = 0;
@@ -104,8 +104,12 @@ public final class TieredEnchantingMenu extends AbstractContainerMenu {
         });
     }
 
+    public TableTier tableTier() {
+        return TableTier.values()[tier.get()];
+    }
+
     public TableCapabilities capabilities() {
-        return ProgressionConfig.TABLES.capabilities(TableTier.values()[tier.get()], bookshelfPower.get());
+        return ProgressionConfig.TABLES.capabilities(tableTier(), bookshelfPower.get());
     }
 
     /** The list to show: enchantments that fit the item when upgrading, otherwise the ones it has. */
@@ -178,7 +182,7 @@ public final class TieredEnchantingMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModTables.block(TableTier.values()[tier.get()]));
+        return stillValid(access, player, ModTables.block(tableTier()));
     }
 
     /** Shift-click: moves items between the table and the inventory, or between inventory and hotbar. */
