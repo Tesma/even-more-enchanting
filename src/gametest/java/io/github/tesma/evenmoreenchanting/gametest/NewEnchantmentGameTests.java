@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -32,7 +33,9 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -64,6 +67,9 @@ final class NewEnchantmentGameTests {
             Map.entry("vampirism_ignores_overkill_and_thorns", NewEnchantmentGameTests::vampirismIgnoresOverkillAndThorns),
             Map.entry("auto_smelter_uses_furnace_recipes", NewEnchantmentGameTests::autoSmelterUsesFurnaceRecipes),
             Map.entry("ricochet_returns_melee_damage", NewEnchantmentGameTests::ricochetReturnsMeleeDamage),
+            Map.entry("ricochet_returns_tridents", helper -> ricochetReturnsTridents(helper, false)),
+            Map.entry("ricochet_returns_loyalty_tridents", helper -> ricochetReturnsTridents(helper, true)),
+            Map.entry("returned_projectiles_stay_uncollectable", NewEnchantmentGameTests::returnedProjectilesStayUncollectable),
             Map.entry("ricochet_returns_arrows_once", NewEnchantmentGameTests::ricochetReturnsArrowsOnce));
 
     private NewEnchantmentGameTests() {}
@@ -231,13 +237,7 @@ final class NewEnchantmentGameTests {
         Mob blocker = blocker(helper, true);
         Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
         Arrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
-        helper.runAfterDelay(10, () -> {
-            Vec3 start = shooter.getEyePosition().add(-2, 0, 0);
-            Vec3 path = blocker.getEyePosition().subtract(start);
-            arrow.setPos(start);
-            arrow.shoot(path.x, path.y, path.z, 2, 0);
-            helper.getLevel().addFreshEntity(arrow);
-        });
+        helper.runAfterDelay(10, () -> throwAt(helper, arrow, shooter, blocker));
         helper.runAfterDelay(40, () -> {
             helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
             helper.assertTrue(shooter.getHealth() < shooter.getMaxHealth(), "The arrow did not hit its shooter; it is at " + arrow.position()
@@ -246,6 +246,60 @@ final class NewEnchantmentGameTests {
             helper.assertTrue(arrow.entityTags().stream().anyMatch(tag -> tag.startsWith(EvenMoreEnchanting.MOD_ID)), "The arrow could be returned again");
             helper.succeed();
         });
+    }
+
+    private static void ricochetReturnsTridents(GameTestHelper helper, boolean loyalty) {
+        Mob blocker = blocker(helper, true);
+        Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
+        ItemStack item = loyalty ? enchanted(helper, Items.TRIDENT, Enchantments.LOYALTY, 3) : new ItemStack(Items.TRIDENT);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), shooter, item);
+        helper.runAfterDelay(10, () -> throwAt(helper, trident, shooter, blocker));
+        helper.runAfterDelay(40, () -> {
+            helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
+            helper.assertTrue(shooter.getHealth() < shooter.getMaxHealth(), "The trident did not hit its thrower");
+            int tridents = helper.getLevel().getEntitiesOfClass(ThrownTrident.class, blocker.getBoundingBox().inflate(12, 80, 3)).size();
+            helper.assertTrue(tridents <= 1, "The trident was duplicated");
+            helper.succeed();
+        });
+    }
+
+    /** A player blocks, because only players make projectiles collectable. */
+    private static void returnedProjectilesStayUncollectable(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setNoGravity(true);
+        player.snapTo(Vec3.atBottomCenterOf(pos(helper, 0)), -90, 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.SHIELD, RICOCHET, 1));
+        Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), shooter, new ItemStack(Items.TRIDENT));
+        helper.assertTrue(trident.pickup == AbstractArrow.Pickup.DISALLOWED, "Tridents of mobs are collectable in this version");
+        trident.addTag("trident_under_test");
+        trident.setPos(shooter.getEyePosition().add(-2, 0, 0));
+        trident.setOwner(shooter);
+        AtomicBoolean seen = new AtomicBoolean();
+        // Test players have no real connection, which would normally report that the game has loaded and update them.
+        player.connection.markClientLoaded();
+        helper.onEachTick(player::doTick);
+        helper.runAfterDelay(1, () -> player.startUsingItem(InteractionHand.MAIN_HAND));
+        helper.runAfterDelay(15, () -> throwAt(helper, trident, shooter, player));
+        helper.onEachTick(() -> helper.getLevel().getEntitiesOfClass(ThrownTrident.class, shooter.getBoundingBox().inflate(12, 80, 3),
+                found -> found.entityTags().contains("trident_under_test") && found.getOwner() == player).forEach(found -> {
+                    seen.set(true);
+                    helper.assertTrue(found.pickup == AbstractArrow.Pickup.DISALLOWED, "The player can collect the trident");
+                }));
+        helper.runAfterDelay(45, () -> {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+            helper.assertTrue(seen.get(), "The trident was not returned; blocking: " + player.isBlocking() + ", health " + player.getHealth());
+            helper.succeed();
+        });
+    }
+
+    private static void throwAt(GameTestHelper helper, AbstractArrow projectile, LivingEntity shooter, LivingEntity target) {
+        Vec3 start = shooter.getEyePosition().add(-2, 0, 0);
+        Vec3 path = target.getEyePosition().subtract(start);
+        projectile.setPos(start);
+        projectile.shoot(path.x, path.y, path.z, 2, 0);
+        helper.getLevel().addFreshEntity(projectile);
     }
 
     /** A mob that holds up a shield and looks towards the other mobs. */

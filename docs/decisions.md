@@ -44,6 +44,7 @@ Mod id `evenmoreenchanting`, base package `io.github.tesma.evenmoreenchanting`, 
 ### D10. What does Ricochet reflect?: Accepted by the author
 Every successful block works, without a chance or timing. Arrows and other projectiles that survive the hit fly back at the shooter. Blocked melee hits return 25% of the blocked damage.
 Something that was returned once is never returned again, so two shields cannot pass it back and forth forever. Projectiles that break on impact, such as fireballs, cannot be returned.
+A returned projectile belongs to the blocker, who gets the credit for a kill. It stays uncollectable if it was before, so a shield cannot collect tridents from Drowned. A trident thrown by a player can then be collected by the blocker, not by its thrower.
 
 ### D11. Prices of enchantments nobody configured: Provisional
 Level 1 costs 50 points times the enchantment's anvil cost (1, 2, 4 or 8 in vanilla), and each level costs that much more than the last. Sharpness V costs 750 points in total, about level 23 from zero. Treasure enchantments are tier 2, curses are not for sale.
