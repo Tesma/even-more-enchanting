@@ -2,6 +2,7 @@ package io.github.tesma.evenmoreenchanting.neoforge.client;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
+import io.github.tesma.evenmoreenchanting.core.table.TierText;
 import io.github.tesma.evenmoreenchanting.core.tree.RuneCircle;
 import io.github.tesma.evenmoreenchanting.core.tree.TreeNode;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
@@ -468,7 +469,7 @@ final class EnchantmentTree extends AbstractWidget {
         boolean isMarked = node.offer.enchantment().equals(marked);
         if (node.canBeChosen() || isMarked) {
             double pulse = 0.5 + 0.5 * Math.sin(Util.getMillis() / 350.0);
-            extractGlow(graphics, node.x, node.y, GLOW_SIZE, ARGB.color((int) (0x60 + 0x70 * pulse), isMarked ? RED : BLUE));
+            extractGlow(graphics, node.x, node.y, GLOW_SIZE, ARGB.color((int) (0x60 + 0x70 * pulse), isMarked ? RED : TierText.color(node.offer.tier())));
         }
         long flash = Util.getMillis() - node.flashStart;
         if (flash < FLASH_MILLIS) {

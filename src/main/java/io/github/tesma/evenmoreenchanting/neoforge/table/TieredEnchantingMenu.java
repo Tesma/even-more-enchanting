@@ -84,9 +84,10 @@ public final class TieredEnchantingMenu extends AbstractContainerMenu {
                 return capabilities().allowsTransfer();
             }
 
+            /** An item left alone here can only be taken out. */
             @Override
             public boolean mayPlace(ItemStack item) {
-                return isActive() && super.mayPlace(item);
+                return isActive() && itemSlot().hasItem() && super.mayPlace(item);
             }
         });
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);

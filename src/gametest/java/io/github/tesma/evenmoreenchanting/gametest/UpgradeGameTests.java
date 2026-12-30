@@ -193,7 +193,7 @@ final class UpgradeGameTests {
         Holder<Enchantment> sharpness = enchantment(helper, Enchantments.SHARPNESS);
 
         commands.performPrefixedCommand(source, "evenmoreenchanting list");
-        chat.assertReceived(helper, "Sharpness I: " + price(helper, Enchantments.SHARPNESS, 1) + " points, tier " + ProgressionData.of(sharpness).tier());
+        chat.assertReceived(helper, "Sharpness I: " + price(helper, Enchantments.SHARPNESS, 1) + " points, Tier " + ProgressionData.of(sharpness).tier());
         chat.assertReceived(helper, "Mending requires Unbreaking III");
         helper.assertValueEqual(PlayerExperience.points(player), before, "points after list");
 

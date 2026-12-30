@@ -4,7 +4,7 @@
   "evenmoreenchanting.refusal.not_applicable": "%s cannot be applied to this item",
   "evenmoreenchanting.refusal.stacked": "Only one item can be enchanted at a time",
   "evenmoreenchanting.refusal.max_level": "%s is already at its maximum level",
-  "evenmoreenchanting.refusal.tier_too_low": "%s needs a tier %s enchanting table",
+  "evenmoreenchanting.refusal.tier_too_low": "%s needs a %s enchanting table",
   "evenmoreenchanting.refusal.table_level": "This table cannot raise %s any further",
   "evenmoreenchanting.refusal.missing_prerequisite": "%s requires %s",
   "evenmoreenchanting.refusal.conflict": "%s conflicts with %s",
@@ -13,7 +13,7 @@
   "commands.evenmoreenchanting.upgrade.success": "Upgraded to %s for %s experience points",
   "commands.evenmoreenchanting.list.none": "Nothing can be applied to this item",
   "commands.evenmoreenchanting.list.header": "You have %s experience points. Upgrades for %s:",
-  "commands.evenmoreenchanting.list.available": "%s: %s points, tier %s",
+  "commands.evenmoreenchanting.list.available": "%s: %s points, %s",
   "commands.evenmoreenchanting.list.paid": "Already paid for this item: %s points",
   "block.evenmoreenchanting.basic_enchanting_table": "Basic Enchanting Table",
   "block.evenmoreenchanting.advanced_enchanting_table": "Advanced Enchanting Table",
@@ -118,11 +118,12 @@
   "gui.evenmoreenchanting.experience.tooltip": "You have %s XP points (level %s). Enchantments are paid in points.",
   "gui.evenmoreenchanting.bookshelves.tooltip": "%s of %s bookshelves around the table. Higher levels need more of them.",
   "gui.evenmoreenchanting.bookshelves.not_needed": "This table needs no bookshelves.",
-  "gui.evenmoreenchanting.tier": "Tier %s",
   "gui.evenmoreenchanting.cost": "Cost:",
   "gui.evenmoreenchanting.items": "Items:",
   "gui.evenmoreenchanting.not_enough": "%s (you have %s)",
   "gui.evenmoreenchanting.complete": "Fully upgraded",
   "gui.evenmoreenchanting.slot.item": "Place the item to enchant here",
-  "gui.evenmoreenchanting.slot.target": "Place the item that receives the enchantment here"
+  "gui.evenmoreenchanting.slot.target": "Place the item that receives the enchantment here",
+  "evenmoreenchanting.tier": "Tier %s",
+  "gui.evenmoreenchanting.slot.target_locked": "Fill the slot above before this one"
 }

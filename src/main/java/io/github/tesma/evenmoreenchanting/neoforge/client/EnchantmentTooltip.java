@@ -4,6 +4,7 @@ import static io.github.tesma.evenmoreenchanting.neoforge.client.TieredEnchantin
 
 import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentDescriptions;
 import io.github.tesma.evenmoreenchanting.core.progression.ItemCost;
+import io.github.tesma.evenmoreenchanting.core.table.TierText;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
@@ -30,6 +31,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 final class EnchantmentTooltip {
     /** With more levels than this, only numbers are shown. */
     private static final int MAX_BLOCKS = 10;
+
+    private static final int LEVEL_COLOR = 0x7FA8FF;
 
     private final TieredEnchantingMenu menu;
     private final EnchantmentAction action;
@@ -86,7 +89,7 @@ final class EnchantmentTooltip {
         int level = EnchantmentHelper.getEnchantmentsForCrafting(menu.item()).getLevel(enchantment);
         int maxLevel = enchantment.value().getMaxLevel();
         ChatFormatting color = level >= maxLevel ? ChatFormatting.GREEN : ChatFormatting.GOLD;
-        MutableComponent line = Component.translatable(KEY + "level").withStyle(ChatFormatting.AQUA);
+        MutableComponent line = Component.translatable(KEY + "level").withColor(LEVEL_COLOR);
         if (maxLevel <= MAX_BLOCKS) {
             line.append(CommonComponents.SPACE)
                     .append(Component.literal("\u25A0".repeat(Math.min(level, maxLevel))).withStyle(color))
@@ -94,7 +97,7 @@ final class EnchantmentTooltip {
         }
         line.append(CommonComponents.SPACE).append(Component.literal(level + "/" + maxLevel));
         addSection(line);
-        lines.add(Component.translatable(KEY + "tier", offer.tier()).withStyle(ChatFormatting.DARK_AQUA));
+        lines.add(TierText.name(offer.tier()));
     }
 
     /** Shown even if the player cannot pay, so they know what to collect. */

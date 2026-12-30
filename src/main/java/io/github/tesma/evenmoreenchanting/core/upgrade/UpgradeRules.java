@@ -5,6 +5,7 @@ import static io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.refus
 import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentProgression;
 import io.github.tesma.evenmoreenchanting.core.progression.Prerequisite;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
+import io.github.tesma.evenmoreenchanting.core.table.TierText;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
@@ -57,7 +58,7 @@ public record UpgradeRules(
             return refuse(Reason.MAX_LEVEL, name);
         }
         if (rules.tier() > table.maxTier()) {
-            return refuse(Reason.TIER_TOO_LOW, name, rules.tier());
+            return refuse(Reason.TIER_TOO_LOW, name, TierText.name(rules.tier()));
         }
         if (newLevel > table.maxLevel()) {
             return refuse(Reason.TABLE_LEVEL, name);
@@ -93,7 +94,7 @@ public record UpgradeRules(
             return refuse(Reason.ALREADY_PRESENT, name);
         }
         if (rules.tier() > table.maxTier()) {
-            return refuse(Reason.TIER_TOO_LOW, name, rules.tier());
+            return refuse(Reason.TIER_TOO_LOW, name, TierText.name(rules.tier()));
         }
         if (level > table.maxLevel()) {
             return refuse(Reason.TABLE_LEVEL, name);

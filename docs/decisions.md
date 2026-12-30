@@ -107,7 +107,9 @@ Ricochet (tier 1, 300 XP), Vampirism I-III (tier 3, 600/1200/1800 XP, heals 5/10
 
 ### D27. The tree is a rune circle that can be dragged: Provisional
 Replaces the indented list, at the author's request (2026-12-30). The item is in the middle, and what an enchantment requires is one ring further in. Dragging moves the view, the scroll wheel zooms, and with the keyboard the arrows select and Enter confirms.
-- **Lines and frames:** green is at its maximum level, gold has some levels, flowing blue is within reach (also when only XP or items are missing), broken red needs something first (an enchantment, a better table or bookshelves), broken grey is ruled out by another enchantment. Grey wins over red, because no upgrade can fix it. A glow means it can be bought now.
+- **Lines and frames:** green is at its maximum level, gold has some levels, flowing blue is within reach (also when only XP or items are missing), broken red needs something first (an enchantment, a better table or bookshelves), broken grey is ruled out by another enchantment. Grey wins over red, because no upgrade can fix it. A glow means it can be bought now, in the colour of its tier.
+- **Tier colours** are the same everywhere, including the table's own glow: 1 iron grey, 2 gold, 3 diamond blue, 4 purple. They are set in `TierText`.
+- **The second slot** only accepts an item while the first one is filled. An item left there can always be taken out.
 - **Tooltips** have sections with an empty line between them: level, cost, items, requirements, problem, conflicts. Cost and items are shown even if the player cannot pay, so they know what to collect.
 - The lines come from `requires` in the progression data, so datapacks change the tree too. An enchantment that requires several others hangs from the first of them; its tooltip lists all.
 - Icons are normal items, set by `icon` in the progression data. Without one, a rune is shown, so enchantments of other mods work without extra files.

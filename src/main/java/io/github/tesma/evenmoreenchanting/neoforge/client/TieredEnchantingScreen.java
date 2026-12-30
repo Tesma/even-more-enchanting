@@ -2,6 +2,7 @@ package io.github.tesma.evenmoreenchanting.neoforge.client;
 
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.table.Bookshelves;
+import io.github.tesma.evenmoreenchanting.core.table.TierText;
 import io.github.tesma.evenmoreenchanting.core.tree.TreeNode;
 import io.github.tesma.evenmoreenchanting.core.upgrade.EnchantmentAction;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
@@ -21,6 +22,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -122,14 +124,9 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
         tree.show(nodes, menu.item(), accentColor());
     }
 
-    /** Each table has its own magic. */
+    /** The colour of the best tier this table offers. */
     private int accentColor() {
-        return switch (menu.tableTier()) {
-            case BASIC -> 0xFFD9A860;
-            case ADVANCED -> 0xFF62C4E8;
-            case MASTER -> 0xFFB98AFF;
-            case FORBIDDEN -> 0xFFFF6A5A;
-        };
+        return ARGB.opaque(TierText.color(menu.capabilities().maxTier()));
     }
 
     private UpgradeRules rules() {
@@ -173,12 +170,12 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
     /** Replaces the dark labels of normal containers, which could not be read on dark stone. */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        graphics.text(font, title, 13, 6, TITLE_COLOR);
+        graphics.text(font, title, 13, 6, accentColor());
         if (menu.offers(action).isEmpty()) {
             extractHint(graphics, Component.translatable(KEY + (menu.item().isEmpty() ? "insert_item" : "no_enchantments")));
         }
 
-        extractSlotHint(graphics);
+        extractSlotHints(graphics);
 
         long points = PlayerExperience.points(minecraft.player);
         extractTablet(graphics, EXPERIENCE_X, new ItemStack(Items.EXPERIENCE_BOTTLE), Component.translatable(KEY + "experience"),
@@ -193,12 +190,21 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
                 Component.translatable(KEY + (needed == 0 ? "bookshelves.not_needed" : "bookshelves.tooltip"), power, needed));
     }
 
-    /** Explains the empty slots, whose icons alone may not be clear. */
-    private void extractSlotHint(GuiGraphicsExtractor graphics) {
-        for (Slot slot : List.of(menu.itemSlot(), menu.targetSlot())) {
-            if (slot.isActive() && !slot.hasItem() && isHovering(slot.x, slot.y, 16, 16, graphics.mouseX(), graphics.mouseY())) {
-                graphics.setTooltipForNextFrame(font, font.split(slot.getNarrationName(), 170), graphics.mouseX(), graphics.mouseY());
-            }
+    /** Explains the empty slots, whose icons alone may not be clear. Greys out the second one while it is of no use. */
+    private void extractSlotHints(GuiGraphicsExtractor graphics) {
+        Slot item = menu.itemSlot();
+        Slot target = menu.targetSlot();
+        boolean targetLocked = target.isActive() && !target.hasItem() && !item.hasItem();
+        if (targetLocked) {
+            graphics.fill(target.x, target.y, target.x + 16, target.y + 16, 0xB02B2A33);
+        }
+        extractSlotHint(graphics, item, item.getNarrationName());
+        extractSlotHint(graphics, target, targetLocked ? Component.translatable(KEY + "slot.target_locked") : target.getNarrationName());
+    }
+
+    private void extractSlotHint(GuiGraphicsExtractor graphics, Slot slot, Component hint) {
+        if (slot.isActive() && !slot.hasItem() && isHovering(slot.x, slot.y, 16, 16, graphics.mouseX(), graphics.mouseY())) {
+            graphics.setTooltipForNextFrame(font, font.split(hint, 170), graphics.mouseX(), graphics.mouseY());
         }
     }
 

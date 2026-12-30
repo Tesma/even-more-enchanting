@@ -9,7 +9,7 @@
 - [x] Every vanilla enchantment and all of ours have a description
 - [x] Descriptions on items, with Shift by default
 - [x] Screen checked in the real client with screenshots
-- [ ] Tried in the game by the author
+- [x] Tried in the game by the author
 
 Not tested yet: the mod together with Enchantment Descriptions, real fights between two players with Ricochet, and a separate client receiving the config and data map from a dedicated server.
 
