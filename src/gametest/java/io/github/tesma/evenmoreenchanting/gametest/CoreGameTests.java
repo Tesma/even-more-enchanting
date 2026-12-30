@@ -2,21 +2,19 @@ package io.github.tesma.evenmoreenchanting.gametest;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentProgression;
 import io.github.tesma.evenmoreenchanting.core.progression.LevelCost;
+import io.github.tesma.evenmoreenchanting.core.progression.Prerequisite;
 import io.github.tesma.evenmoreenchanting.core.xp.ExperienceMath;
 import io.github.tesma.evenmoreenchanting.neoforge.ModDataComponents;
 import io.github.tesma.evenmoreenchanting.neoforge.ProgressionData;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestData;
-import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
@@ -26,18 +24,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
 
-/** Tests that need a running game. Not part of the released mod. Run with {@code gradlew runGameTestServer}. */
-@EventBusSubscriber(modid = EvenMoreEnchanting.MOD_ID)
-public final class CoreGameTests {
-    private static final Identifier EMPTY_STRUCTURE = Identifier.withDefaultNamespace("empty");
-    private static final int MAX_TICKS = 20;
-
-    private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of(
+/** Tests of the data and registration the rest of the mod relies on. */
+final class CoreGameTests {
+    static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of(
             "xp_curve_matches_player", CoreGameTests::xpCurveMatchesPlayer,
             "ledger_is_saved_with_item", CoreGameTests::ledgerIsSavedWithItem,
             "data_map_is_loaded", CoreGameTests::dataMapIsLoaded,
@@ -71,13 +61,13 @@ public final class CoreGameTests {
 
     private static void dataMapIsLoaded(GameTestHelper helper) {
         helper.assertValueEqual(ProgressionData.of(enchantment(helper, Enchantments.MENDING)),
-                new EnchantmentProgression(3, new LevelCost(1000, 0), true), "mending");
+                new EnchantmentProgression(3, new LevelCost(1000, 0), true, List.of(new Prerequisite(Enchantments.UNBREAKING, 3))), "mending");
         helper.succeed();
     }
 
     private static void unconfiguredEnchantmentUsesFallback(GameTestHelper helper) {
         helper.assertValueEqual(ProgressionData.of(enchantment(helper, Enchantments.SHARPNESS)),
-                new EnchantmentProgression(1, new LevelCost(50, 50), true), "sharpness");
+                new EnchantmentProgression(1, new LevelCost(50, 50), true, List.of()), "sharpness");
         helper.succeed();
     }
 
@@ -86,24 +76,7 @@ public final class CoreGameTests {
         helper.succeed();
     }
 
-    private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+    static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().getOrThrow(key);
-    }
-
-    @SubscribeEvent
-    static void registerFunctions(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, functions -> TESTS.forEach((name, test) -> functions.register(id(name), test)));
-    }
-
-    @SubscribeEvent
-    static void registerTests(RegisterGameTestsEvent event) {
-        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(id("default"));
-        TESTS.keySet().forEach(name -> event.registerTest(id(name), new FunctionGameTestInstance(
-                ResourceKey.create(Registries.TEST_FUNCTION, id(name)),
-                new TestData<>(environment, EMPTY_STRUCTURE, MAX_TICKS, 0, true))));
-    }
-
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(EvenMoreEnchanting.MOD_ID, path);
     }
 }

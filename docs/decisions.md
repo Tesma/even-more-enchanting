@@ -50,3 +50,16 @@ The 50 is a config option. Balance is reviewed once tables are playable in Phase
 
 ### D12. Paying for a level again replaces the old payment: Accepted
 If an item loses a level and it is bought again, only the newest payment can be refunded. It may refund too little in rare cases, but never too much.
+
+### D13. Starting prerequisites: Provisional
+Mending needs Unbreaking III. Fortune and Silk Touch need Efficiency III. Flame and Punch need Power I, Infinity needs Power III. Multishot and Piercing need Quick Charge I. Channeling needs Loyalty I.
+They are in `data_maps/enchantment/progression.json`. A prerequisite that does not fit the item, or belongs to a removed mod, is skipped so it can never block an enchantment for good.
+
+### D14. Creative mode upgrades are free and refund nothing: Accepted
+Otherwise creative mode could produce items that turn into experience in survival.
+
+### D15. Enchanted books cannot be upgraded directly: Provisional
+Books accept every enchantment, so they would bypass each enchantment's list of items.
+
+### D16. Paying experience does not fire NeoForge's experience events: Accepted
+Those events let other mods cancel or change the amount, which could make an upgrade free. The exact price is always taken.

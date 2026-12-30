@@ -1,18 +1,14 @@
 # Progress
 
-**Current phase:** 3, core infrastructure. Code complete, waiting for review and merge.
+**Current phase:** 4, enchantment progression. Code complete, waiting to be tried in the game and merged.
 
-- [x] JUnit set up
-- [x] Test that keeps mod loader and client code out of `core`
-- [x] XP conversion between levels and points
-- [x] Ledger data component
-- [x] Progression data map, with a fallback for unconfigured enchantments
-- [x] Synced config (a client config follows when there is something to configure)
-- [x] In-game tests
+- [x] Tiers, prices and prerequisites from data files
+- [x] Upgrade rules, each refusal with a reason
+- [x] Exact experience payment, recorded in the ledger
+- [x] Operator commands: `/evenmoreenchanting list` and `/evenmoreenchanting upgrade <enchantment>`
+- [ ] Tried in the game by the author
 
 Not tested yet: a separate client receiving the config and data map from a dedicated server.
-
-Phase 2 is complete except for one known issue.
 
 ## Known issues
 
@@ -61,3 +57,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Decisions D1 to D9 accepted. Created the project from the official template. The empty mod loads on client and dedicated server.
 - **2026-12-30:** Mod confirmed in the client by the author; code published on GitHub. Phase 3 started with tests and XP conversion.
 - **2026-12-30:** Added the ledger, progression data map, config and in-game tests.
+- **2026-12-30:** Phase 3 merged. Phase 4: upgrade rules, payment, prerequisites and commands.

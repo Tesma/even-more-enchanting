@@ -6,6 +6,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** NeoForge entry point: the loader creates one instance of this class at startup. */
 @Mod(EvenMoreEnchanting.MOD_ID)
@@ -14,6 +15,7 @@ public final class EvenMoreEnchantingNeoForge {
         ModDataComponents.REGISTER.register(modBus);
         modBus.addListener(ProgressionData::register);
         container.registerConfig(ModConfig.Type.SYNCED, ProgressionConfig.SPEC);
+        NeoForge.EVENT_BUS.addListener(ModCommands::register);
 
         EvenMoreEnchanting.LOGGER.info("Loading {} {}",
                 container.getModInfo().getDisplayName(), container.getModInfo().getVersion());

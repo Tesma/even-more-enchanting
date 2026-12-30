@@ -2,7 +2,114 @@
   "values": {
     "minecraft:mending": {
       "tier": 3,
-      "cost": { "base": 1000 }
+      "cost": {
+        "base": 1000
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:unbreaking",
+          "level": 3
+        }
+      ]
+    },
+    "minecraft:fortune": {
+      "tier": 2,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:efficiency",
+          "level": 3
+        }
+      ]
+    },
+    "minecraft:silk_touch": {
+      "tier": 2,
+      "cost": {
+        "base": 400
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:efficiency",
+          "level": 3
+        }
+      ]
+    },
+    "minecraft:flame": {
+      "tier": 1,
+      "cost": {
+        "base": 200
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:power",
+          "level": 1
+        }
+      ]
+    },
+    "minecraft:punch": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:power",
+          "level": 1
+        }
+      ]
+    },
+    "minecraft:infinity": {
+      "tier": 2,
+      "cost": {
+        "base": 400
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:power",
+          "level": 3
+        }
+      ]
+    },
+    "minecraft:multishot": {
+      "tier": 1,
+      "cost": {
+        "base": 200
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:quick_charge",
+          "level": 1
+        }
+      ]
+    },
+    "minecraft:piercing": {
+      "tier": 1,
+      "cost": {
+        "base": 50,
+        "per_level_above_first": 50
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:quick_charge",
+          "level": 1
+        }
+      ]
+    },
+    "minecraft:channeling": {
+      "tier": 2,
+      "cost": {
+        "base": 400
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:loyalty",
+          "level": 1
+        }
+      ]
     }
   }
 }

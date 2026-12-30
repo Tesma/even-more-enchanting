@@ -1,3 +1,18 @@
 {
-  "evenmoreenchanting.configuration.fallback_points_per_anvil_cost": "Fallback points per anvil cost"
+  "evenmoreenchanting.configuration.fallback_points_per_anvil_cost": "Fallback points per anvil cost",
+  "evenmoreenchanting.refusal.disabled": "%s is not available",
+  "evenmoreenchanting.refusal.not_applicable": "%s cannot be applied to this item",
+  "evenmoreenchanting.refusal.stacked": "Only one item can be enchanted at a time",
+  "evenmoreenchanting.refusal.max_level": "%s is already at its maximum level",
+  "evenmoreenchanting.refusal.tier_too_low": "%s needs a tier %s enchanting table",
+  "evenmoreenchanting.refusal.table_level": "This table cannot raise %s any further",
+  "evenmoreenchanting.refusal.missing_prerequisite": "%s requires %s",
+  "evenmoreenchanting.refusal.conflict": "%s conflicts with %s",
+  "evenmoreenchanting.refusal.not_enough_experience": "%s costs %s experience points, but you have %s",
+  "commands.evenmoreenchanting.no_item": "Hold the item you want to enchant",
+  "commands.evenmoreenchanting.upgrade.success": "Upgraded to %s for %s experience points",
+  "commands.evenmoreenchanting.list.none": "Nothing can be applied to this item",
+  "commands.evenmoreenchanting.list.header": "You have %s experience points. Upgrades for %s:",
+  "commands.evenmoreenchanting.list.available": "%s: %s points, tier %s",
+  "commands.evenmoreenchanting.list.paid": "Already paid for this item: %s points"
 }

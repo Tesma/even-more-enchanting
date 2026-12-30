@@ -3,6 +3,7 @@ package io.github.tesma.evenmoreenchanting.core.progression;
 import com.google.common.primitives.Ints;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ExtraCodecs;
@@ -12,15 +13,17 @@ import net.minecraft.world.item.enchantment.Enchantment;
  * How one enchantment takes part in our progression. Everything else about it, such as its maximum level,
  * stays in the enchantment itself.
  *
- * @param tier    how advanced it is, starting at 1; a table must support this tier to offer it
- * @param cost    the price of each level
- * @param enabled whether players can buy it at all
+ * @param tier     how advanced it is, starting at 1; a table must support this tier to offer it
+ * @param cost     the price of each level
+ * @param enabled  whether players can buy it at all
+ * @param requires what the item must have before this can be bought
  */
-public record EnchantmentProgression(int tier, LevelCost cost, boolean enabled) {
+public record EnchantmentProgression(int tier, LevelCost cost, boolean enabled, List<Prerequisite> requires) {
     public static final Codec<EnchantmentProgression> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ExtraCodecs.POSITIVE_INT.fieldOf("tier").forGetter(EnchantmentProgression::tier),
             LevelCost.CODEC.fieldOf("cost").forGetter(EnchantmentProgression::cost),
-            Codec.BOOL.optionalFieldOf("enabled", true).forGetter(EnchantmentProgression::enabled)
+            Codec.BOOL.optionalFieldOf("enabled", true).forGetter(EnchantmentProgression::enabled),
+            Prerequisite.CODEC.listOf().optionalFieldOf("requires", List.of()).forGetter(EnchantmentProgression::requires)
     ).apply(instance, EnchantmentProgression::new));
 
     private static final int COMMON_TIER = 1;
@@ -37,6 +40,7 @@ public record EnchantmentProgression(int tier, LevelCost cost, boolean enabled) 
         return new EnchantmentProgression(
                 enchantment.is(EnchantmentTags.TREASURE) ? TREASURE_TIER : COMMON_TIER,
                 new LevelCost(step, step),
-                !enchantment.is(EnchantmentTags.CURSE));
+                !enchantment.is(EnchantmentTags.CURSE),
+                List.of());
     }
 }
