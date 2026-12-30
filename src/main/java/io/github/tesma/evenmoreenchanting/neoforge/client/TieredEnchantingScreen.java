@@ -24,6 +24,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
@@ -190,7 +191,7 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
                     active = true;
                     detail = describe(allowed);
                     setMessage(Enchantment.getFullname(offer.enchantment(), allowed.level()));
-                    setTooltip(null);
+                    setTooltip(allowed.items().isEmpty() ? null : Tooltip.create(detail));
                 }
                 case Refused refused -> {
                     active = false;
@@ -203,11 +204,13 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
         }
 
         private Component describe(Allowed allowed) {
-            return Component.translatable(KEY + switch (action) {
+            MutableComponent text = Component.translatable(KEY + switch (action) {
                 case UPGRADE -> "price";
                 case RECOVER -> "recover";
                 case TRANSFER -> "transfer";
             }, allowed.points());
+            allowed.items().forEach(item -> text.append(" + ").append(item.describe()));
+            return text;
         }
 
         void tick() {

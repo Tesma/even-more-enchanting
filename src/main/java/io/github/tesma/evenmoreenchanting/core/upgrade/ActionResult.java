@@ -1,6 +1,8 @@
 package io.github.tesma.evenmoreenchanting.core.upgrade;
 
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
+import io.github.tesma.evenmoreenchanting.core.progression.ItemCost;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
@@ -9,8 +11,13 @@ public sealed interface ActionResult {
     /**
      * @param level  the level bought, removed or moved
      * @param points the experience points to pay, or to get back when recovering
+     * @param items  the items to pay
      */
-    record Allowed(int level, long points) implements ActionResult {}
+    record Allowed(int level, long points, List<ItemCost> items) implements ActionResult {
+        public Allowed(int level, long points) {
+            this(level, points, List.of());
+        }
+    }
 
     /** @param message the explanation shown to the player */
     record Refused(Reason reason, Component message) implements ActionResult {}
@@ -25,7 +32,9 @@ public sealed interface ActionResult {
         MISSING_BOOKSHELVES,
         MISSING_PREREQUISITE,
         CONFLICT,
+        HARD_CONFLICT,
         NOT_ENOUGH_EXPERIENCE,
+        MISSING_ITEMS,
         // Only when recovering or transferring:
         WRONG_TABLE,
         NOT_PRESENT,

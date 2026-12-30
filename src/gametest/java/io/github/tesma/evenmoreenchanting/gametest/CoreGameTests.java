@@ -69,7 +69,7 @@ final class CoreGameTests {
 
     private static void unconfiguredEnchantmentUsesFallback(GameTestHelper helper) {
         helper.assertValueEqual(EnchantmentProgression.fallback(enchantment(helper, Enchantments.LOOTING), 50),
-                new EnchantmentProgression(1, new LevelCost(200, 200), true, List.of()), "looting");
+                new EnchantmentProgression(1, new LevelCost(200, 200), true, List.of(), List.of(), List.of()), "looting");
         helper.assertValueEqual(EnchantmentProgression.fallback(enchantment(helper, Enchantments.SOUL_SPEED), 50).tier(), 2, "treasure tier");
         helper.succeed();
     }

@@ -19,6 +19,7 @@ import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -76,9 +77,12 @@ final class ModCommands {
     private static Component describe(Offer offer) {
         return switch (offer.result()) {
             case Refused refused -> refused.message().copy().withStyle(ChatFormatting.DARK_GRAY);
-            case Allowed allowed -> Component.translatable(KEY + "list.available",
-                            Enchantment.getFullname(offer.enchantment(), allowed.level()), allowed.points(), offer.tier())
-                    .withStyle(ChatFormatting.GREEN);
+            case Allowed allowed -> {
+                MutableComponent line = Component.translatable(KEY + "list.available",
+                        Enchantment.getFullname(offer.enchantment(), allowed.level()), allowed.points(), offer.tier());
+                allowed.items().forEach(item -> line.append(" + ").append(item.describe()));
+                yield line.withStyle(ChatFormatting.GREEN);
+            }
         };
     }
 

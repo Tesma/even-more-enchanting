@@ -1,5 +1,36 @@
 {
   "values": {
+    "evenmoreenchanting:ricochet": {
+      "tier": 1,
+      "cost": {
+        "base": 300
+      }
+    },
+    "evenmoreenchanting:vampirism": {
+      "tier": 3,
+      "cost": {
+        "base": 600,
+        "per_level_above_first": 600
+      }
+    },
+    "evenmoreenchanting:auto_smelter": {
+      "tier": 3,
+      "cost": {
+        "base": 1200
+      }
+    },
+    "evenmoreenchanting:indestructible": {
+      "tier": 4,
+      "cost": {
+        "base": 3000
+      },
+      "items": [
+        {
+          "item": "minecraft:nether_star",
+          "count": 1
+        }
+      ]
+    },
     "minecraft:aqua_affinity": {
       "tier": 1,
       "cost": {
@@ -283,6 +314,10 @@
           "enchantment": "minecraft:efficiency",
           "level": 3
         }
+      ],
+      "hard_conflicts": [
+        "minecraft:fortune",
+        "evenmoreenchanting:auto_smelter"
       ]
     },
     "minecraft:smite": {

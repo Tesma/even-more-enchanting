@@ -9,7 +9,7 @@ Each piece of information about an enchantment lives in the place Minecraft or N
 | Information | Where it lives | Reloads with |
 |---|---|---|
 | Name, max level, applicable items, incompatibilities, vanilla-style effects | Vanilla enchantment JSON: `data/<ns>/enchantment/*.json` | World restart |
-| Our tier, XP cost curve, item requirements, prerequisites, enabled flag | NeoForge **data map** attached to the enchantment registry | `/reload` |
+| Our tier, XP cost curve, item costs, prerequisites, hard conflicts, enabled flag | NeoForge **data map** attached to the enchantment registry | `/reload` |
 | Table capabilities (max tier, max level, price, conflicts, bookshelves, transfer, recovery) | NeoForge **synced config**, section `tables` (D17) | File save |
 | Global rules (recovery %, transfer restriction mode) | NeoForge **synced config** (TOML, decided by the server and sent to clients) | File save |
 | Tooltips, particles, UI preferences | NeoForge **client config** | File save |
@@ -35,9 +35,9 @@ One Gradle module for now (D2). `<root>` is `io.github.tesma.evenmoreenchanting`
 │   ├── transfer/    Rules for recovery and transfer
 │   ├── table/       The four tables, what a table can do, bookshelf rule
 │   └── xp/          Conversion between XP points and XP levels
-├── enchantment/     Our effect components and behaviours (Ricochet, Vampirism…)
 ├── neoforge/        Mod entry point, registration, data maps, commands, applying upgrades
 │   ├── config/      Config files
+│   ├── effect/      Behaviour of our enchantments (Ricochet, life steal, auto smelting)
 │   ├── table/       Table block and menu; calls core, holds no rules
 │   └── client/      Screens, tooltips. Never loaded on a dedicated server
 ├── compat/          One class per optional integration
@@ -71,7 +71,7 @@ The client never sends a cost or a level. It sends an intention, and the server 
 ## Adding things later
 
 - **An enchantment using existing effects:** enchantment JSON + data map entry + `.desc` line. No Java.
-- **An enchantment with new behaviour:** the same, plus one effect component and its listener in `enchantment/`.
+- **An enchantment with new behaviour:** the same, plus one effect component and its listener in `neoforge/effect/`.
 - **A fifth table:** one line in `TableTier`, plus recipe, loot table, model, textures and name. Block, item, menu and config section follow automatically.
 
 ## Hard problems
@@ -82,19 +82,19 @@ The client never sends a cost or a level. It sends an intention, and the server 
 4. **Definitions that disappear.** A mod may be removed or a tier renamed while items still refer to it. Unknown entries must be ignored and logged, never crash.
 5. **Two sources of truth in multiplayer.** The client needs costs for display; the server decides. The data map is synced, and the server always recalculates.
 6. **Conflict bypass (table tier 4).** An item may hold incompatible enchantments, but anvils and other mods may still refuse to work with it.
-7. **Auto Smelter.** Recipes should be looked up on the server from the real smelting recipes. Ordering against Fortune, Silk Touch and other mods' drop changes is the risk.
-8. **Ricochet loops.** Two players with Ricochet must not reflect the same hit forever.
+7. **Auto Smelter.** It runs last on the finished drops, so Fortune and other mods' loot changes come first. A mod that adds drops outside this event is not smelted.
+8. **Ricochet loops.** Returned projectiles are marked with an entity tag, and returned melee damage counts as thorns damage. Neither is returned again.
 
 ## Extension points checked in the NeoForge 26.4.x source
 
 | Need | API | Note |
 |---|---|---|
-| Vampirism | `LivingDamageEvent.Post#getHealthDamage()` | Health really lost, after armour; avoids healing from overkill estimates |
+| Vampirism | `LivingDamageEvent.Post#getHealthDamage()` | After armour, but it **includes overkill**. The health before the hit is noted in `LivingDamageEvent.Pre` to limit it |
 | Ricochet | `LivingShieldBlockEvent` | Gives blocked damage and source; also fires when the player is *not* blocking, so check `getBlocked()` |
-| Auto Smelter | Loot modifier, or `BlockDropsEvent` | The event's own docs recommend loot modifiers for *adding* drops; compare both in Phase 7 |
-| Indestructible | Vanilla effect `minecraft:item_damage` with `minecraft:set` | Possibly no Java at all; to be tested |
+| Auto Smelter | `BlockDropsEvent` | Sees the final drops and can change the experience, which a loot modifier cannot |
+| Indestructible | Vanilla effect `minecraft:item_damage` with `minecraft:set` | No Java needed |
 | Ledger on grindstone | `GrindstoneEvent.OnPlaceItem` / `OnTakeItem` | |
 | Bookshelf power | `getEnchantPowerBonus` on the block | Respects modded bookshelves |
 | Tool categories | `Tags.Items` tool tags and `ItemAbility` | No checks against Java classes |
 
-"Checked" means the API exists in that source. None of it has been run yet.
+Everything in this table is in use and covered by tests, except that tool categories use only the item tags, not `ItemAbility`.

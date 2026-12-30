@@ -19,6 +19,7 @@ public final class TableConfig {
             ModConfigSpec.IntValue maxLevel,
             ModConfigSpec.IntValue costPercent,
             ModConfigSpec.BooleanValue ignoresConflicts,
+            ModConfigSpec.BooleanValue ignoresHardConflicts,
             ModConfigSpec.BooleanValue allowsTransfer,
             ModConfigSpec.BooleanValue allowsRecovery) {}
 
@@ -44,6 +45,10 @@ public final class TableConfig {
                     builder.comment("Whether this table can combine enchantments that normally exclude each other.")
                             .translation(KEY + "ignores_conflicts")
                             .define("ignores_conflicts", tier.ignoresConflictsByDefault()),
+                    builder.comment("Whether this table can even combine enchantments with a hard conflict, such as Silk Touch and Fortune.",
+                                    "Which enchantments those are is set by hard_conflicts in the progression data.")
+                            .translation(KEY + "ignores_hard_conflicts")
+                            .define("ignores_hard_conflicts", false),
                     builder.comment("Whether enchantments can be moved to another item at this table.")
                             .translation(KEY + "allows_transfer")
                             .define("allows_transfer", tier.movesEnchantmentsByDefault()),
@@ -58,7 +63,7 @@ public final class TableConfig {
     public TableCapabilities capabilities(TableTier tier, int bookshelfPower) {
         Settings settings = tables.get(tier);
         return new TableCapabilities(settings.maxTier.getAsInt(), settings.maxLevel.getAsInt(), settings.costPercent.getAsInt(),
-                settings.ignoresConflicts.getAsBoolean(), new Bookshelves(bookshelfPower, bookshelvesForMaxLevel()),
+                settings.ignoresConflicts.getAsBoolean(), settings.ignoresHardConflicts.getAsBoolean(), new Bookshelves(bookshelfPower, bookshelvesForMaxLevel()),
                 settings.allowsTransfer.getAsBoolean(), settings.allowsRecovery.getAsBoolean());
     }
 

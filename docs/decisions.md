@@ -41,8 +41,9 @@ The item never loses durability, but can still burn in lava or fall into the voi
 ### D9. Names and licence: Accepted
 Mod id `evenmoreenchanting`, base package `io.github.tesma.evenmoreenchanting`, licence MIT. Mod id and package are painful to change after release.
 
-### D10. What does Ricochet reflect?: Open, can wait for Phase 7
-Projectiles only, or melee damage as well? Always, by chance, or only on a well-timed block?
+### D10. What does Ricochet reflect?: Accepted by the author
+Every successful block works, without a chance or timing. Arrows and other projectiles that survive the hit fly back at the shooter. Blocked melee hits return 25% of the blocked damage.
+Something that was returned once is never returned again, so two shields cannot pass it back and forth forever. Projectiles that break on impact, such as fireballs, cannot be returned.
 
 ### D11. Prices of enchantments nobody configured: Provisional
 Level 1 costs 50 points times the enchantment's anvil cost (1, 2, 4 or 8 in vanilla), and each level costs that much more than the last. Sharpness V costs 750 points in total, about level 23 from zero. Treasure enchantments are tier 2, curses are not for sale.
@@ -86,3 +87,19 @@ Sword to sword, helmet to helmet. Kinds come from item tags, so tools from other
 ### D23. Limits that protect the tree: Provisional
 An enchantment cannot be recovered while another one on the item requires it. Otherwise players could buy Unbreaking to unlock Mending and then sell it back. Transferring it away is allowed, because that costs experience instead of returning it.
 Curses cannot be removed or moved. The enchantment tag `evenmoreenchanting:not_removable` controls this.
+
+### D24. Hard conflicts: Accepted by the author
+A normal conflict comes from the enchantment itself and the Forbidden table ignores it. A hard conflict is our own rule and applies at every table. Silk Touch has one with Fortune and with Auto Smelter; Fortune and Auto Smelter work together.
+They are in the `hard_conflicts` list next to the prices. Listing a pair on one side is enough. The setting `ignores_hard_conflicts`, off for every table, lets a table combine them anyway.
+This only concerns our tables. Commands and other mods can still put both on an item.
+
+### D25. Items as part of a price: Accepted by the author
+Any enchantment can cost items as well as experience, charged for every level. Indestructible costs 1 Nether Star. Items must be in the player's inventory, are not affected by the table's price percentage, and are never recorded, so recovery cannot return them.
+A transfer can cost an item too, but by default it does not.
+
+### D26. The four new enchantments: Accepted by the author, balance provisional
+Ricochet (tier 1, 300 XP), Vampirism I-III (tier 3, 600/1200/1800 XP, heals 5/10/15%), Auto Smelter (tier 3, 1200 XP) and Indestructible (tier 4, 3000 XP and 1 Nether Star).
+- Vampirism heals from health the target really lost, so killing a weak mob with a strong weapon heals little.
+- Auto Smelter works after Fortune and uses the furnace recipes of the world, including those from other mods. It also gives the furnace's experience.
+- Indestructible conflicts with Unbreaking and Mending, which would do nothing on such an item.
+- They only come from our tables: not from the vanilla enchanting table, villagers or loot.

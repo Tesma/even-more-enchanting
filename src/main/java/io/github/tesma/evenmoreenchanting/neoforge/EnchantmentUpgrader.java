@@ -8,7 +8,6 @@ import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
-import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -26,14 +25,9 @@ public final class EnchantmentUpgrader {
         return new UpgradeRules(registries.lookupOrThrow(Registries.ENCHANTMENT), ProgressionData::of, ItemStack::supportsEnchantment);
     }
 
-    /** What would happen if this player bought the next level now. Players in creative mode do not pay. */
+    /** What would happen if this player bought the next level now. */
     public static ActionResult check(Player player, ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
-        UpgradeRules rules = rules(player.registryAccess());
-        if (player.hasInfiniteMaterials()) {
-            ActionResult result = rules.checkIgnoringCost(item, enchantment, table);
-            return result instanceof Allowed allowed ? new Allowed(allowed.level(), 0) : result;
-        }
-        return rules.check(item, enchantment, table, PlayerExperience.points(player));
+        return Payment.priceFor(player, rules(player.registryAccess()).check(item, enchantment, table, Payment.budget(player)));
     }
 
     /** Every enchantment that fits the item, lowest tier first, including those that cannot be bought right now. */
@@ -50,7 +44,7 @@ public final class EnchantmentUpgrader {
     public static ActionResult upgrade(ServerPlayer player, ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
         ActionResult result = check(player, item, enchantment, table);
         if (result instanceof Allowed allowed) {
-            PlayerExperience.spend(player, allowed.points());
+            Payment.take(player, allowed);
             EnchantmentLedger ledger = EnchantedItems.ledger(item)
                     .withPayment(enchantment.unwrapKey().orElseThrow(), allowed.level(), allowed.points());
             EnchantedItems.setLevel(item, enchantment, allowed.level());
