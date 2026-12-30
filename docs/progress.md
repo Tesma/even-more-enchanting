@@ -1,13 +1,13 @@
 # Progress
 
-**Current phase:** 5, enchanting tables. Code complete, waiting to be tried by the author and merged.
+**Current phase:** 5 is complete. Next: 6, transfer and XP recovery.
 
 - [x] Four tables sharing one block class, one menu and one screen
 - [x] Settings per table in the config
 - [x] Bookshelves limit the level
 - [x] Recipes, drops, recipe unlocks, placeholder textures
 - [x] Screen checked in the real client with screenshots
-- [ ] Tried in the game by the author
+- [x] Tried in the game by the author
 
 Not tested yet: a separate client receiving the config and data map from a dedicated server.
 
