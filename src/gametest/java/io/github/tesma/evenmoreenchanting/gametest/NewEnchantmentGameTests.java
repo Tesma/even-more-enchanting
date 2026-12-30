@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -71,6 +72,8 @@ final class NewEnchantmentGameTests {
             Map.entry("ricochet_returns_loyalty_tridents", helper -> ricochetReturnsTridents(helper, true)),
             Map.entry("returned_projectiles_stay_uncollectable", NewEnchantmentGameTests::returnedProjectilesStayUncollectable),
             Map.entry("ricochet_returns_arrows_once", NewEnchantmentGameTests::ricochetReturnsArrowsOnce));
+
+    private static final int ROW_LENGTH = 9;
 
     private NewEnchantmentGameTests() {}
 
@@ -234,37 +237,36 @@ final class NewEnchantmentGameTests {
     }
 
     private static void ricochetReturnsArrowsOnce(GameTestHelper helper) {
+        setRowLoaded(helper, true);
         Mob blocker = blocker(helper, true);
         Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
         Arrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
-        helper.runAfterDelay(10, () -> throwAt(helper, arrow, shooter, blocker));
-        helper.runAfterDelay(40, () -> {
+        throwThenCheck(helper, arrow, shooter, blocker, () -> {
             helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
             helper.assertTrue(shooter.getHealth() < shooter.getMaxHealth(), "The arrow did not hit its shooter; it is at " + arrow.position()
                     + ", shooter at " + shooter.position() + ", blocker at " + blocker.position());
             helper.assertTrue(arrow.getOwner() == blocker, "The arrow still belongs to its shooter");
             helper.assertTrue(arrow.entityTags().stream().anyMatch(tag -> tag.startsWith(EvenMoreEnchanting.MOD_ID)), "The arrow could be returned again");
-            helper.succeed();
         });
     }
 
     private static void ricochetReturnsTridents(GameTestHelper helper, boolean loyalty) {
+        setRowLoaded(helper, true);
         Mob blocker = blocker(helper, true);
         Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
         ItemStack item = loyalty ? enchanted(helper, Items.TRIDENT, Enchantments.LOYALTY, 3) : new ItemStack(Items.TRIDENT);
         ThrownTrident trident = new ThrownTrident(helper.getLevel(), shooter, item);
-        helper.runAfterDelay(10, () -> throwAt(helper, trident, shooter, blocker));
-        helper.runAfterDelay(40, () -> {
+        throwThenCheck(helper, trident, shooter, blocker, () -> {
             helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
             helper.assertTrue(shooter.getHealth() < shooter.getMaxHealth(), "The trident did not hit its thrower");
             int tridents = helper.getLevel().getEntitiesOfClass(ThrownTrident.class, blocker.getBoundingBox().inflate(12, 80, 3)).size();
             helper.assertTrue(tridents <= 1, "The trident was duplicated");
-            helper.succeed();
         });
     }
 
     /** A player blocks, because only players make projectiles collectable. */
     private static void returnedProjectilesStayUncollectable(GameTestHelper helper) {
+        setRowLoaded(helper, true);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setNoGravity(true);
@@ -281,25 +283,41 @@ final class NewEnchantmentGameTests {
         player.connection.markClientLoaded();
         helper.onEachTick(player::doTick);
         helper.runAfterDelay(1, () -> player.startUsingItem(InteractionHand.MAIN_HAND));
-        helper.runAfterDelay(15, () -> throwAt(helper, trident, shooter, player));
         helper.onEachTick(() -> helper.getLevel().getEntitiesOfClass(ThrownTrident.class, shooter.getBoundingBox().inflate(12, 80, 3),
                 found -> found.entityTags().contains("trident_under_test") && found.getOwner() == player).forEach(found -> {
                     seen.set(true);
                     helper.assertTrue(found.pickup == AbstractArrow.Pickup.DISALLOWED, "The player can collect the trident");
                 }));
-        helper.runAfterDelay(45, () -> {
+        throwThenCheck(helper, trident, shooter, player, () -> {
             helper.getLevel().getServer().getPlayerList().remove(player);
             helper.assertTrue(seen.get(), "The trident was not returned; blocking: " + player.isBlocking() + ", health " + player.getHealth());
-            helper.succeed();
         });
     }
 
-    private static void throwAt(GameTestHelper helper, AbstractArrow projectile, LivingEntity shooter, LivingEntity target) {
-        Vec3 start = shooter.getEyePosition().add(-2, 0, 0);
-        Vec3 path = target.getEyePosition().subtract(start);
-        projectile.setPos(start);
-        projectile.shoot(path.x, path.y, path.z, 2, 0);
-        helper.getLevel().addFreshEntity(projectile);
+    /** Throws once everything along the row is being updated and the shield is up, then checks the result 30 ticks later. */
+    private static void throwThenCheck(GameTestHelper helper, AbstractArrow projectile, LivingEntity shooter, LivingEntity target, Runnable check) {
+        helper.startSequence()
+                .thenIdle(10)
+                .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().isPositionEntityTicking(pos(helper, -1))
+                        && helper.getLevel().isPositionEntityTicking(pos(helper, ROW_LENGTH)), "The chunks are not running yet"))
+                .thenExecuteAfter(6, () -> {
+                    Vec3 start = shooter.getEyePosition().add(-2, 0, 0);
+                    Vec3 path = target.getEyePosition().subtract(start);
+                    projectile.setPos(start);
+                    projectile.shoot(path.x, path.y, path.z, 2, 0);
+                    helper.getLevel().addFreshEntity(projectile);
+                })
+                .thenExecuteAfter(30, check)
+                .thenExecute(() -> setRowLoaded(helper, false))
+                .thenSucceed();
+    }
+
+    /** The row is longer than the test area, so part of it can be in a chunk that is not running. */
+    private static void setRowLoaded(GameTestHelper helper, boolean loaded) {
+        for (int distance : new int[] {-1, ROW_LENGTH}) {
+            BlockPos pos = pos(helper, distance);
+            helper.getLevel().setChunkForced(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), loaded);
+        }
     }
 
     /** A mob that holds up a shield and looks towards the other mobs. */
