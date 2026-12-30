@@ -43,3 +43,10 @@ Mod id `evenmoreenchanting`, base package `io.github.tesma.evenmoreenchanting`, 
 
 ### D10. What does Ricochet reflect?: Open, can wait for Phase 7
 Projectiles only, or melee damage as well? Always, by chance, or only on a well-timed block?
+
+### D11. Prices of enchantments nobody configured: Provisional
+Level 1 costs 50 points times the enchantment's anvil cost (1, 2, 4 or 8 in vanilla), and each level costs that much more than the last. Sharpness V costs 750 points in total, about level 23 from zero. Treasure enchantments are tier 2, curses are not for sale.
+The 50 is a config option. Balance is reviewed once tables are playable in Phase 5.
+
+### D12. Paying for a level again replaces the old payment: Accepted
+If an item loses a level and it is bought again, only the newest payment can be refunded. It may refund too little in rare cases, but never too much.

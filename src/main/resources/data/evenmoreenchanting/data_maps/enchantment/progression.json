@@ -1,0 +1,8 @@
+{
+  "values": {
+    "minecraft:mending": {
+      "tier": 3,
+      "cost": { "base": 1000 }
+    }
+  }
+}

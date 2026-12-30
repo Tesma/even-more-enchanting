@@ -26,3 +26,6 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
+
+      - name: Run in-game tests
+        run: ./gradlew runGameTestServer

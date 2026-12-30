@@ -1,21 +1,24 @@
 # Progress
 
-**Current phase:** 3, core infrastructure.
+**Current phase:** 3, core infrastructure. Code complete, waiting for review and merge.
 
 - [x] JUnit set up
 - [x] Test that keeps mod loader and client code out of `core`
 - [x] XP conversion between levels and points
-- [ ] Ledger data component
-- [ ] Progression data map
-- [ ] Server and client config
-- [ ] First game test
+- [x] Ledger data component
+- [x] Progression data map, with a fallback for unconfigured enchantments
+- [x] Synced config (a client config follows when there is something to configure)
+- [x] In-game tests
+
+Not tested yet: a separate client receiving the config and data map from a dedicated server.
 
 Phase 2 is complete except for one known issue.
 
 ## Known issues
 
-- **GitHub build never starts:** the first run stayed queued without getting a runner, cause unknown. Until it works, `gradlew build` must pass locally before merging into `main`. Fix before accepting outside contributions or releasing.
+- **GitHub build never starts:** the first run stayed queued without getting a runner, cause unknown. Until it works, `gradlew build` and `gradlew runGameTestServer` must pass locally before merging into `main`. Fix before accepting outside contributions or releasing.
 - **Do not use `Player#totalExperience` to check what a player can afford:** spending levels does not lower it. Calculate from the current level and progress instead.
+- **NeoForge renamed its config types:** `SERVER` is now `SYNCED` and `COMMON` is now `LOCAL`. The documentation site still uses the old names.
 
 ## Verified environment (2026-12-30)
 
@@ -57,3 +60,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Researched the toolchain, wrote the architecture proposal. No code yet.
 - **2026-12-30:** Decisions D1 to D9 accepted. Created the project from the official template. The empty mod loads on client and dedicated server.
 - **2026-12-30:** Mod confirmed in the client by the author; code published on GitHub. Phase 3 started with tests and XP conversion.
+- **2026-12-30:** Added the ledger, progression data map, config and in-game tests.

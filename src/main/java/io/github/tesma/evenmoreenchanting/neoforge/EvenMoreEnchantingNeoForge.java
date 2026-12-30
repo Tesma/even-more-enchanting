@@ -1,13 +1,20 @@
 package io.github.tesma.evenmoreenchanting.neoforge;
 
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
+import io.github.tesma.evenmoreenchanting.neoforge.config.ProgressionConfig;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 
 /** NeoForge entry point: the loader creates one instance of this class at startup. */
 @Mod(EvenMoreEnchanting.MOD_ID)
 public final class EvenMoreEnchantingNeoForge {
-    public EvenMoreEnchantingNeoForge(ModContainer container) {
+    public EvenMoreEnchantingNeoForge(IEventBus modBus, ModContainer container) {
+        ModDataComponents.REGISTER.register(modBus);
+        modBus.addListener(ProgressionData::register);
+        container.registerConfig(ModConfig.Type.SYNCED, ProgressionConfig.SPEC);
+
         EvenMoreEnchanting.LOGGER.info("Loading {} {}",
                 container.getModInfo().getDisplayName(), container.getModInfo().getVersion());
     }

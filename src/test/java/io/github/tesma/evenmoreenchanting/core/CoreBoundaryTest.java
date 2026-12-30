@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 
 /** Keeps mod loader and client-only code out of {@code core}. See decision D2 in docs/decisions.md. */
 class CoreBoundaryTest {
-    private static final Path CORE = Path.of("src/main/java/io/github/tesma/evenmoreenchanting/core");
+    private static final Path CORE =
+            Path.of(System.getProperty("evenmoreenchanting.mainSources"), "io/github/tesma/evenmoreenchanting/core");
     private static final List<String> FORBIDDEN = List.of("net.neoforged.", "net.fabricmc.", "net.minecraft.client.");
 
     @Test
