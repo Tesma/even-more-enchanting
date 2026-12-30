@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6, transfer and XP recovery. Code complete, waiting to be tried by the author and merged.
+**Current phase:** 6 is complete. Next: 7, new enchantments and item costs.
 
 - [x] Recovery: remove an enchantment for 50% of what was paid
 - [x] Transfer: move an enchantment to the same kind of item for 25% of what was paid
@@ -8,7 +8,7 @@
 - [x] Every known duplication route has a test
 - [x] Every vanilla enchantment has an editable price, see [balancing.md](balancing.md)
 - [x] Screen checked in the real client with screenshots
-- [ ] Tried in the game by the author
+- [x] Tried in the game by the author
 
 From the original brief, moved to Phase 7: item costs, for upgrades (Nether Star) as well as transfers. They need the same new code.
 
@@ -55,6 +55,10 @@ Two adjustments to the original brief:
 - The upgrade logic gets a debug command in Phase 4, so it can be tested before any block or screen exists.
 - New enchantments start with Indestructible, which may need only JSON, and end with Ricochet, which has the most open design.
 
+## Planned for later
+
+- **Curse removal** (requested by the author, 2026-12-30): a dedicated place to remove curses. Expensive, and it needs items as well as experience. Build it after item costs exist (Phase 7). Still to decide: a new block or part of an existing table, which items, and the price. Until then curses stay unremovable (D23).
+
 ## Log
 
 - **2026-12-30:** Researched the toolchain, wrote the architecture proposal. No code yet.
@@ -64,3 +68,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Phase 3 merged. Phase 4: upgrade rules, payment, prerequisites and commands.
 - **2026-12-30:** Phase 4 tried by the author and merged. Phase 5: the four enchanting tables.
 - **2026-12-30:** Phase 5 tried by the author and merged. Phase 6: recovery, transfer and exploit tests.
+- **2026-12-30:** Phase 6 tried by the author and merged.
