@@ -4,14 +4,18 @@ import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.table.Bookshelves;
 import io.github.tesma.evenmoreenchanting.core.upgrade.EnchantmentAction;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
+import io.github.tesma.evenmoreenchanting.core.upgrade.TreeNode;
+import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
+import io.github.tesma.evenmoreenchanting.neoforge.EnchantmentUpgrader;
 import io.github.tesma.evenmoreenchanting.neoforge.table.TieredEnchantingMenu;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractScrollArea;
@@ -20,9 +24,12 @@ import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.inventory.IconRadioButton;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -30,14 +37,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-/** The screen of all four tables: the item on the left and a list of its enchantments on the right. */
+/** The screen of all four tables: the item on the left and its enchantments on the right, as a tree when upgrading. */
 final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchantingMenu> {
     static final MenuScreens.ScreenConstructor<TieredEnchantingMenu, TieredEnchantingScreen> CONSTRUCTOR = TieredEnchantingScreen::new;
 
-    private static final String KEY = "gui." + EvenMoreEnchanting.MOD_ID + ".";
+    static final String KEY = "gui." + EvenMoreEnchanting.MOD_ID + ".";
     private static final Identifier BACKGROUND =
             Identifier.fromNamespaceAndPath(EvenMoreEnchanting.MOD_ID, "textures/gui/container/enchanting_table.png");
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
@@ -56,6 +64,10 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
     private static final int ROW_WIDTH = 168;
     private static final int ROW_HEIGHT = 26;
     private static final int SCROLLBAR_WIDTH = 10;
+    /** How much further right an enchantment starts than the one it needs. */
+    private static final int INDENT = 12;
+    /** Deeper branches are not moved further right, so that their names still fit. */
+    private static final int MAX_INDENTS = 5;
     private static final int STATUS_Y = 126;
     private static final int LABEL_COLOR = 0xFF404040;
 
@@ -78,7 +90,7 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
         }
         updateActionButtons();
         list = null;
-        createRows(menu.offers(action));
+        createRows(nodes());
     }
 
     private IconRadioButton createActionButton(EnchantmentAction choice) {
@@ -97,7 +109,7 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
 
     private void select(EnchantmentAction choice) {
         action = choice;
-        createRows(menu.offers(action));
+        createRows(nodes());
     }
 
     /** Tables that can only upgrade need no buttons. What a table can do arrives shortly after the screen opens. */
@@ -114,26 +126,43 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
         super.containerTick();
         updateActionButtons();
         rows.forEach(Row::tick);
-        List<Offer> offers = menu.offers(action);
+        List<TreeNode<Offer>> nodes = nodes();
         // Rows are updated in place where possible, which keeps the scroll position and keyboard focus.
-        if (offers.stream().map(Offer::enchantment).toList().equals(rows.stream().map(row -> row.offer.enchantment()).toList())) {
-            for (int i = 0; i < offers.size(); i++) {
-                rows.get(i).update(offers.get(i));
+        if (nodes.stream().map(node -> node.value().enchantment()).toList().equals(shownEnchantments())) {
+            for (int i = 0; i < nodes.size(); i++) {
+                rows.get(i).update(nodes.get(i).value());
             }
         } else {
-            createRows(offers);
+            createRows(nodes);
         }
     }
 
-    private void createRows(List<Offer> offers) {
+    /** Upgrades are arranged by what they need. The other actions are about single enchantments, so they get a plain list. */
+    private List<TreeNode<Offer>> nodes() {
+        UpgradeRules rules = rules();
+        return TreeNode.arrange(menu.offers(action), (offer, other) -> action == EnchantmentAction.UPGRADE
+                && rules.requirements(menu.item(), offer.enchantment()).stream()
+                        .anyMatch(requirement -> requirement.enchantment().equals(other.enchantment())));
+    }
+
+    private UpgradeRules rules() {
+        return EnchantmentUpgrader.rules(minecraft.player.registryAccess());
+    }
+
+    private List<Holder<Enchantment>> shownEnchantments() {
+        return rows.stream().map(row -> row.offer.enchantment()).toList();
+    }
+
+    private void createRows(List<TreeNode<Offer>> nodes) {
         if (list != null) {
             list.visitWidgets(this::removeWidget);
         }
         rows.clear();
         LinearLayout content = LinearLayout.vertical();
-        for (Offer offer : offers) {
-            rows.add(content.addChild(new Row(offer)));
+        for (TreeNode<Offer> node : nodes) {
+            rows.add(content.addChild(new Row(node), LayoutSettings::alignHorizontallyRight));
         }
+        rows.forEach(Row::updateTooltip);
         list = new ScrollableLayout(minecraft, content, LIST_HEIGHT, AbstractScrollArea.defaultSettings(SCROLLBAR_WIDTH), 2,
                 ScrollableLayout.ReserveStrategy.RIGHT, null);
         list.setPosition(leftPos + LIST_X, topPos + LIST_Y);
@@ -170,17 +199,43 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
     /** One enchantment: its next level and price, or why it cannot be bought. */
     private final class Row extends Button {
         private static final int PADDING = 5;
+        private static final int BRANCH_COLOR = 0xFF383838;
+        private static final int SQUARE_SPACING = 5;
+        /** Enchantments with more levels, from other mods, only show the number in the tooltip. */
+        private static final int MAX_SQUARES = 10;
 
+        private final TreeNode<Offer> node;
         private Offer offer;
+        private List<Component> tooltip = List.of();
+        private int level;
         private Component detail;
         private int confirmTicks;
 
-        Row(Offer offer) {
-            super(0, 0, ROW_WIDTH, ROW_HEIGHT, Component.empty(), button -> ((Row) button).click(), DEFAULT_NARRATION);
-            update(offer);
+        Row(TreeNode<Offer> node) {
+            super(0, 0, ROW_WIDTH - Math.min(node.depth(), MAX_INDENTS) * INDENT, ROW_HEIGHT, Component.empty(),
+                    button -> ((Row) button).click(), DEFAULT_NARRATION);
+            this.node = node;
+            updateOffer(node.value());
         }
 
         void update(Offer newOffer) {
+            updateOffer(newOffer);
+            updateTooltip();
+        }
+
+        /** Can change while the offer stays the same, for example when a requirement is met but the table is too weak. */
+        void updateTooltip() {
+            List<Component> newTooltip = EnchantmentTooltip.lines(offer, menu.item(), shownEnchantments(), rules(), detail);
+            if (!newTooltip.equals(tooltip)) {
+                tooltip = newTooltip;
+                // This kind stays inside the window, unlike normal button tooltips.
+                setTooltip(Tooltip.createForObject(tooltip, CommonComponents.joinLines(tooltip.subList(1, tooltip.size())),
+                        ItemStack.EMPTY, Optional.empty(), null, TooltipDisplay.DEFAULT));
+            }
+        }
+
+        private void updateOffer(Offer newOffer) {
+            level = EnchantmentHelper.getEnchantmentsForCrafting(menu.item()).getLevel(newOffer.enchantment());
             if (newOffer.equals(offer)) {
                 return;
             }
@@ -191,14 +246,11 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
                     active = true;
                     detail = describe(allowed);
                     setMessage(Enchantment.getFullname(offer.enchantment(), allowed.level()));
-                    setTooltip(allowed.items().isEmpty() ? null : Tooltip.create(detail));
                 }
                 case Refused refused -> {
                     active = false;
                     detail = refused.message();
-                    int level = EnchantmentHelper.getEnchantmentsForCrafting(menu.item()).getLevel(offer.enchantment());
                     setMessage(level > 0 ? Enchantment.getFullname(offer.enchantment(), level) : offer.enchantment().value().description());
-                    setTooltip(Tooltip.create(detail));
                 }
             }
         }
@@ -231,13 +283,45 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics) {
+            extractBranches(graphics);
             extractDefaultSprite(graphics);
             Component tier = Component.translatable(KEY + "tier", offer.tier());
             int tierWidth = font.width(tier);
             int textWidth = getWidth() - 2 * PADDING;
             graphics.text(font, shorten(getMessage(), textWidth - tierWidth - PADDING), getX() + PADDING, getY() + 4, active ? 0xFFFFFFFF : 0xFFA0A0A0);
             graphics.text(font, tier, getRight() - PADDING - tierWidth, getY() + 4, 0xFFA0A0A0);
-            graphics.text(font, shorten(detail, textWidth), getX() + PADDING, getY() + 14, active ? (confirmTicks > 0 ? 0xFFFFD040 : 0xFF80FF20) : 0xFFFF8080);
+            graphics.text(font, shorten(detail, textWidth - extractLevels(graphics)), getX() + PADDING, getY() + 14, active ? (confirmTicks > 0 ? 0xFFFFD040 : 0xFF80FF20) : 0xFFFF8080);
+        }
+
+        /** Draws the lines from this row to the one it needs, in the free space on the left. */
+        private void extractBranches(GuiGraphicsExtractor graphics) {
+            int middle = getY() + getHeight() / 2;
+            int depth = Math.min(node.depth(), MAX_INDENTS);
+            for (int i = 0; i < depth; i++) {
+                boolean own = i == depth - 1;
+                boolean goesOn = node.continues().get(own ? node.depth() - 1 : i);
+                int x = getX() - (depth - i) * INDENT + INDENT / 2;
+                if (own || goesOn) {
+                    graphics.fill(x, getY(), x + 2, goesOn ? getBottom() : middle + 1, BRANCH_COLOR);
+                }
+                if (own) {
+                    graphics.fill(x, middle - 1, getX(), middle + 1, BRANCH_COLOR);
+                }
+            }
+        }
+
+        /** Draws one small square per level, filled for the ones the item has. Returns the width they take. */
+        private int extractLevels(GuiGraphicsExtractor graphics) {
+            int maxLevel = offer.enchantment().value().getMaxLevel();
+            if (maxLevel > MAX_SQUARES) {
+                return 0;
+            }
+            int x = getRight() - PADDING - maxLevel * SQUARE_SPACING + 1;
+            for (int i = 0; i < maxLevel; i++) {
+                int left = x + i * SQUARE_SPACING;
+                graphics.fill(left, getY() + 16, left + 4, getY() + 20, i < level ? 0xFFFFD040 : 0xFF202020);
+            }
+            return maxLevel * SQUARE_SPACING + 2;
         }
 
         /** Long texts are cut off here; the tooltip shows them in full. */

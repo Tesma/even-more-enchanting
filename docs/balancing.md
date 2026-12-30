@@ -36,6 +36,13 @@ After changing prices, run:
 
 The test `shipped_prices_beat_grindstone` fails if a price is so low that players could earn XP with a grindstone. `shipped_prerequisites_can_be_met` fails if a prerequisite is impossible.
 
+Prerequisites also decide the tree in the table: an enchantment is shown below the one it requires.
+
+## Names and descriptions
+
+File: [`en_us.json`](../src/main/resources/assets/evenmoreenchanting/lang/en_us.json). The text that explains an enchantment is `enchantment.<namespace>.<name>.desc`, for example `enchantment.minecraft.fortune.desc`.
+When items show it is a setting of each player: `item_descriptions` in `config/evenmoreenchanting-client.toml` (`ALWAYS`, `WHILE_HOLDING_SHIFT` or `NEVER`).
+
 ## Strength of our own enchantments
 
 Files: [`enchantment/`](../src/main/resources/data/evenmoreenchanting/enchantment/). Restart the world to see a change.

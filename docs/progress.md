@@ -1,14 +1,15 @@
 # Progress
 
-**Current phase:** 7 is complete. Next: 8, the interface.
+**Current phase:** 8, the interface. Built, waiting for the author to try it.
 
-- [x] Ricochet, Vampirism, Auto Smelter and Indestructible, each with in-game tests
-- [x] Prices can include items; transfers too, off by default
-- [x] Hard conflicts, editable next to the prices, with a setting per table to turn them off
+- [x] Upgrades are shown as a tree of what each enchantment requires
+- [x] Tooltips in the table: description, level, price, requirements and conflicts
+- [x] Every vanilla enchantment and all of ours have a description
+- [x] Descriptions on items, with Shift by default
 - [x] Screen checked in the real client with screenshots
-- [x] Tried in the game by the author; returned tridents did not hit anything, fixed
+- [ ] Tried in the game by the author
 
-Not tested yet: real fights between two players with Ricochet, and a separate client receiving the config and data map from a dedicated server.
+Not tested yet: the mod together with Enchantment Descriptions, real fights between two players with Ricochet, and a separate client receiving the config and data map from a dedicated server.
 
 ## Known issues
 
@@ -65,4 +66,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Phase 4 tried by the author and merged. Phase 5: the four enchanting tables.
 - **2026-12-30:** Phase 5 tried by the author and merged. Phase 6: recovery, transfer and exploit tests.
 - **2026-12-30:** Phase 6 tried by the author and merged. Phase 7: hard conflicts, item costs and four new enchantments.
-- **2026-12-30:** Phase 7 tried by the author, trident problem fixed, merged.
+- **2026-12-30:** Phase 7 tried by the author, trident problem fixed, merged. Phase 8: tree, tooltips and descriptions.

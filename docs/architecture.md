@@ -12,7 +12,7 @@ Each piece of information about an enchantment lives in the place Minecraft or N
 | Our tier, XP cost curve, item costs, prerequisites, hard conflicts, enabled flag | NeoForge **data map** attached to the enchantment registry | `/reload` |
 | Table capabilities (max tier, max level, price, conflicts, bookshelves, transfer, recovery) | NeoForge **synced config**, section `tables` (D17) | File save |
 | Global rules (recovery %, transfer restriction mode) | NeoForge **synced config** (TOML, decided by the server and sent to clients) | File save |
-| Tooltips, particles, UI preferences | NeoForge **client config** | File save |
+| When items show descriptions | NeoForge **client config** | File save |
 | What was actually paid for the enchantments on an item | **Data component** on the item stack (the ledger) | Saved with the item |
 | Description text | Language files: `enchantment.<ns>.<path>.desc` | Resource reload (F3+T) |
 
@@ -30,7 +30,7 @@ One Gradle module for now (D2). `<root>` is `io.github.tesma.evenmoreenchanting`
 <root>
 ├── core/            No NeoForge imports. Checked by a test.
 │   ├── progression/ Data about each enchantment: tier, price, prerequisites
-│   ├── upgrade/     "Can this be upgraded, at what price, and if not, why?"
+│   ├── upgrade/     "Can this be upgraded, at what price, and if not, why?" Also arranges the tree
 │   ├── ledger/      What was paid, per enchantment and level; recovery calculation
 │   ├── transfer/    Rules for recovery and transfer
 │   ├── table/       The four tables, what a table can do, bookshelf rule

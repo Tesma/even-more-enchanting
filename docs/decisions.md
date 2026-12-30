@@ -104,3 +104,11 @@ Ricochet (tier 1, 300 XP), Vampirism I-III (tier 3, 600/1200/1800 XP, heals 5/10
 - Auto Smelter works after Fortune and uses the furnace recipes of the world, including those from other mods. It also gives the furnace's experience.
 - Indestructible conflicts with Unbreaking and Mending, which would do nothing on such an item.
 - They only come from our tables: not from the vanilla enchanting table, villagers or loot.
+
+### D27. The tree is an indented list: Provisional
+When upgrading, each enchantment is shown below the one it requires, joined by lines. This keeps names and prices readable on small screens and needs no picture per enchantment. The lines come from `requires` in the progression data, so datapacks change the tree too.
+An enchantment that requires several others appears once, below the first of them; its tooltip lists all. Removing and transferring keep a plain list.
+
+### D28. Descriptions on items need Shift: Provisional
+The tables always explain enchantments. On items, holding Shift shows the descriptions, because long tooltips get in the way. Each player can choose always, with Shift, or never in the client config.
+If the mod Enchantment Descriptions (`enchdesc`) is installed, our text on items turns itself off (D4). This has not been tested with that mod.

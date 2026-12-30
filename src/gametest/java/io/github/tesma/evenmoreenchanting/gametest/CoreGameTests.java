@@ -2,10 +2,17 @@ package io.github.tesma.evenmoreenchanting.gametest;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
+import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
+import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentDescriptions;
 import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentProgression;
 import io.github.tesma.evenmoreenchanting.core.progression.LevelCost;
+import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
+import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
+import io.github.tesma.evenmoreenchanting.core.upgrade.TreeNode;
+import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import io.github.tesma.evenmoreenchanting.core.xp.ExperienceMath;
+import io.github.tesma.evenmoreenchanting.neoforge.EnchantmentUpgrader;
 import io.github.tesma.evenmoreenchanting.neoforge.ModDataComponents;
 import io.github.tesma.evenmoreenchanting.neoforge.ProgressionData;
 import java.util.List;
@@ -19,6 +26,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -32,7 +40,9 @@ final class CoreGameTests {
             "ledger_is_saved_with_item", CoreGameTests::ledgerIsSavedWithItem,
             "data_map_is_loaded", CoreGameTests::dataMapIsLoaded,
             "unconfigured_enchantment_uses_fallback", CoreGameTests::unconfiguredEnchantmentUsesFallback,
-            "curses_are_disabled", CoreGameTests::cursesAreDisabled);
+            "curses_are_disabled", CoreGameTests::cursesAreDisabled,
+            "every_enchantment_is_explained", CoreGameTests::everyEnchantmentIsExplained,
+            "tree_follows_prerequisites", CoreGameTests::treeFollowsPrerequisites);
 
     private CoreGameTests() {}
 
@@ -76,6 +86,33 @@ final class CoreGameTests {
 
     private static void cursesAreDisabled(GameTestHelper helper) {
         helper.assertFalse(ProgressionData.of(enchantment(helper, Enchantments.VANISHING_CURSE)).enabled(), "Curse is for sale");
+        helper.succeed();
+    }
+
+    private static void everyEnchantmentIsExplained(GameTestHelper helper) {
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
+                .filter(enchantment -> List.of("minecraft", EvenMoreEnchanting.MOD_ID).contains(enchantment.key().identifier().getNamespace()))
+                .forEach(enchantment -> helper.assertTrue(EnchantmentDescriptions.of(enchantment).isPresent(), "No description for " + enchantment.key().identifier()));
+        helper.succeed();
+    }
+
+    private static void treeFollowsPrerequisites(GameTestHelper helper) {
+        UpgradeRules rules = EnchantmentUpgrader.rules(helper.getLevel().registryAccess());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        int branches = 0;
+        for (Item item : List.of(Items.DIAMOND_PICKAXE, Items.BOW, Items.CROSSBOW, Items.TRIDENT, Items.DIAMOND_SWORD)) {
+            ItemStack stack = new ItemStack(item);
+            List<Holder<Enchantment>> offered = EnchantmentUpgrader.offers(player, stack, TableCapabilities.UNRESTRICTED).stream().map(Offer::enchantment).toList();
+            List<TreeNode<Holder<Enchantment>>> tree = TreeNode.arrange(offered, (enchantment, other) ->
+                    rules.requirements(stack, enchantment).stream().anyMatch(requirement -> requirement.enchantment().equals(other)));
+            helper.assertValueEqual(tree.size(), offered.size(), "entries for " + item);
+            for (TreeNode<Holder<Enchantment>> node : tree) {
+                boolean needsNothing = rules.requirements(stack, node.value()).isEmpty();
+                helper.assertValueEqual(node.depth() == 0, needsNothing, node.value().getRegisteredName() + " at the left edge");
+                branches += needsNothing ? 0 : 1;
+            }
+        }
+        helper.assertTrue(branches > 0, "No enchantment needs another one");
         helper.succeed();
     }
 

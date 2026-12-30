@@ -8,6 +8,8 @@ import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -65,7 +67,7 @@ public record UpgradeRules(
             return refuse(Reason.MISSING_BOOKSHELVES, Enchantment.getFullname(enchantment, newLevel), bookshelves);
         }
 
-        Optional<Refused> problem = treeProblem(item, current, enchantment, rules, table);
+        Optional<Refused> problem = treeProblem(item, current, enchantment, table);
         if (problem.isPresent()) {
             return problem.get();
         }
@@ -90,7 +92,7 @@ public record UpgradeRules(
         if (level > table.maxLevel()) {
             return refuse(Reason.TABLE_LEVEL, name);
         }
-        Optional<Refused> treeProblem = treeProblem(item, current, enchantment, rules, table);
+        Optional<Refused> treeProblem = treeProblem(item, current, enchantment, table);
         return treeProblem.isPresent() ? treeProblem.get() : new Allowed(level, 0);
     }
 
@@ -109,11 +111,13 @@ public record UpgradeRules(
     }
 
     private Optional<Refused> treeProblem(ItemStack item, ItemEnchantments current, Holder<Enchantment> enchantment,
-            EnchantmentProgression rules, TableCapabilities table) {
+            TableCapabilities table) {
         Component name = enchantment.value().description();
-        Optional<Component> missing = missingPrerequisite(item, current, rules);
-        if (missing.isPresent()) {
-            return Optional.of(refuse(Reason.MISSING_PREREQUISITE, name, missing.get()));
+        for (Requirement requirement : requirements(item, enchantment)) {
+            if (!requirement.met()) {
+                return Optional.of(refuse(Reason.MISSING_PREREQUISITE, name,
+                        Enchantment.getFullname(requirement.enchantment(), requirement.level())));
+            }
         }
         for (Holder<Enchantment> other : current.keySet()) {
             if (other.equals(enchantment)) {
@@ -129,7 +133,7 @@ public record UpgradeRules(
         return Optional.empty();
     }
 
-    private boolean isHardConflict(Holder<Enchantment> first, Holder<Enchantment> second) {
+    public boolean isHardConflict(Holder<Enchantment> first, Holder<Enchantment> second) {
         return progression.apply(first).hardConflicts().stream().anyMatch(second::is)
                 || progression.apply(second).hardConflicts().stream().anyMatch(first::is);
     }
@@ -140,17 +144,19 @@ public record UpgradeRules(
     }
 
     /**
-     * Prerequisites this item could never meet are skipped: enchantments from a removed mod, and ones that do not
-     * fit the item. Otherwise a single line in a datapack could make an enchantment impossible to get.
+     * What the item must have first. Prerequisites this item could never meet are skipped: enchantments from a removed
+     * mod, and ones that do not fit the item. Otherwise a single line in a datapack could make an enchantment
+     * impossible to get.
      */
-    private Optional<Component> missingPrerequisite(ItemStack item, ItemEnchantments current, EnchantmentProgression rules) {
-        for (Prerequisite prerequisite : rules.requires()) {
-            Optional<Holder.Reference<Enchantment>> required = registry.get(prerequisite.enchantment());
-            if (required.isPresent() && accepts(item, required.get())
-                    && current.getLevel(required.get()) < prerequisite.level()) {
-                return Optional.of(Enchantment.getFullname(required.get(), prerequisite.level()));
-            }
+    public List<Requirement> requirements(ItemStack item, Holder<Enchantment> enchantment) {
+        ItemEnchantments current = EnchantmentHelper.getEnchantmentsForCrafting(item);
+        List<Requirement> result = new ArrayList<>();
+        for (Prerequisite prerequisite : progression.apply(enchantment).requires()) {
+            registry.get(prerequisite.enchantment())
+                    .filter(required -> accepts(item, required))
+                    .ifPresent(required -> result.add(new Requirement(
+                            required, prerequisite.level(), current.getLevel(required) >= prerequisite.level())));
         }
-        return Optional.empty();
+        return result;
     }
 }
