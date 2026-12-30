@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -55,6 +56,32 @@ public record EnchantmentLedger(Map<ResourceKey<Enchantment>, List<Payment>> pay
         Map<ResourceKey<Enchantment>, List<Payment>> result = new HashMap<>(payments);
         result.put(enchantment, List.copyOf(updated));
         return new EnchantmentLedger(result);
+    }
+
+    /** Copies the payments for one enchantment from another ledger, replacing any recorded here. */
+    public EnchantmentLedger withPaymentsFrom(EnchantmentLedger other, ResourceKey<Enchantment> enchantment) {
+        List<Payment> paid = other.payments.get(enchantment);
+        if (paid == null) {
+            return without(enchantment);
+        }
+        Map<ResourceKey<Enchantment>, List<Payment>> result = new HashMap<>(payments);
+        result.put(enchantment, paid);
+        return new EnchantmentLedger(result);
+    }
+
+    /** Forgets everything paid for one enchantment. */
+    public EnchantmentLedger without(ResourceKey<Enchantment> enchantment) {
+        Map<ResourceKey<Enchantment>, List<Payment>> result = new HashMap<>(payments);
+        result.remove(enchantment);
+        return new EnchantmentLedger(result);
+    }
+
+    /** The points paid for one level, or empty if that level was never bought. */
+    public OptionalLong paidFor(ResourceKey<Enchantment> enchantment, int level) {
+        return payments.getOrDefault(enchantment, List.of()).stream()
+                .filter(payment -> payment.level() == level)
+                .mapToLong(Payment::points)
+                .findFirst();
     }
 
     /**

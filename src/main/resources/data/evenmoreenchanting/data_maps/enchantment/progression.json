@@ -1,14 +1,95 @@
 {
   "values": {
-    "minecraft:mending": {
-      "tier": 3,
+    "minecraft:aqua_affinity": {
+      "tier": 1,
       "cost": {
-        "base": 1000
+        "base": 200
+      }
+    },
+    "minecraft:bane_of_arthropods": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:blast_protection": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:breach": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:channeling": {
+      "tier": 2,
+      "cost": {
+        "base": 400
       },
       "requires": [
         {
-          "enchantment": "minecraft:unbreaking",
-          "level": 3
+          "enchantment": "minecraft:loyalty",
+          "level": 1
+        }
+      ]
+    },
+    "minecraft:density": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:depth_strider": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:efficiency": {
+      "tier": 1,
+      "cost": {
+        "base": 50,
+        "per_level_above_first": 50
+      }
+    },
+    "minecraft:feather_falling": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:fire_aspect": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:fire_protection": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:flame": {
+      "tier": 1,
+      "cost": {
+        "base": 200
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:power",
+          "level": 1
         }
       ]
     },
@@ -25,42 +106,19 @@
         }
       ]
     },
-    "minecraft:silk_touch": {
+    "minecraft:frost_walker": {
       "tier": 2,
       "cost": {
-        "base": 400
-      },
-      "requires": [
-        {
-          "enchantment": "minecraft:efficiency",
-          "level": 3
-        }
-      ]
+        "base": 200,
+        "per_level_above_first": 200
+      }
     },
-    "minecraft:flame": {
-      "tier": 1,
-      "cost": {
-        "base": 200
-      },
-      "requires": [
-        {
-          "enchantment": "minecraft:power",
-          "level": 1
-        }
-      ]
-    },
-    "minecraft:punch": {
+    "minecraft:impaling": {
       "tier": 1,
       "cost": {
         "base": 200,
         "per_level_above_first": 200
-      },
-      "requires": [
-        {
-          "enchantment": "minecraft:power",
-          "level": 1
-        }
-      ]
+      }
     },
     "minecraft:infinity": {
       "tier": 2,
@@ -70,6 +128,60 @@
       "requires": [
         {
           "enchantment": "minecraft:power",
+          "level": 3
+        }
+      ]
+    },
+    "minecraft:knockback": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:looting": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:loyalty": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:luck_of_the_sea": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:lunge": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:lure": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:mending": {
+      "tier": 3,
+      "cost": {
+        "base": 1000
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:unbreaking",
           "level": 3
         }
       ]
@@ -99,17 +211,128 @@
         }
       ]
     },
-    "minecraft:channeling": {
+    "minecraft:power": {
+      "tier": 1,
+      "cost": {
+        "base": 50,
+        "per_level_above_first": 50
+      }
+    },
+    "minecraft:projectile_protection": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:protection": {
+      "tier": 1,
+      "cost": {
+        "base": 50,
+        "per_level_above_first": 50
+      }
+    },
+    "minecraft:punch": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:power",
+          "level": 1
+        }
+      ]
+    },
+    "minecraft:quick_charge": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:respiration": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:riptide": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:sharpness": {
+      "tier": 1,
+      "cost": {
+        "base": 50,
+        "per_level_above_first": 50
+      }
+    },
+    "minecraft:silk_touch": {
       "tier": 2,
       "cost": {
         "base": 400
       },
       "requires": [
         {
-          "enchantment": "minecraft:loyalty",
-          "level": 1
+          "enchantment": "minecraft:efficiency",
+          "level": 3
         }
       ]
+    },
+    "minecraft:smite": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:soul_speed": {
+      "tier": 2,
+      "cost": {
+        "base": 400,
+        "per_level_above_first": 400
+      }
+    },
+    "minecraft:sweeping_edge": {
+      "tier": 1,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
+    },
+    "minecraft:swift_sneak": {
+      "tier": 2,
+      "cost": {
+        "base": 400,
+        "per_level_above_first": 400
+      }
+    },
+    "minecraft:thorns": {
+      "tier": 1,
+      "cost": {
+        "base": 400,
+        "per_level_above_first": 400
+      }
+    },
+    "minecraft:unbreaking": {
+      "tier": 1,
+      "cost": {
+        "base": 100,
+        "per_level_above_first": 100
+      }
+    },
+    "minecraft:wind_burst": {
+      "tier": 2,
+      "cost": {
+        "base": 200,
+        "per_level_above_first": 200
+      }
     }
   }
 }

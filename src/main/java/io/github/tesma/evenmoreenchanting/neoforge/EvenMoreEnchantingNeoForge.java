@@ -18,6 +18,7 @@ public final class EvenMoreEnchantingNeoForge {
         modBus.addListener(ProgressionData::register);
         container.registerConfig(ModConfig.Type.SYNCED, ProgressionConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(ModCommands::register);
+        NeoForge.EVENT_BUS.addListener(GrindstoneLedgerCleanup::onOpen);
 
         EvenMoreEnchanting.LOGGER.info("Loading {} {}",
                 container.getModInfo().getDisplayName(), container.getModInfo().getVersion());

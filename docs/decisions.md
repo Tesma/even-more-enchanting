@@ -73,3 +73,16 @@ Each table is crafted from the one before it. Defaults: Basic sells tier 1 at le
 
 ### D19. Bookshelves: Accepted by the author
 Level I needs none and the highest level needs 15. Levels in between need a proportional share, rounded up.
+
+### D20. Recovery returns 50%, transfer costs 25%: Accepted by the author
+Both are percentages of what was actually paid for that enchantment. The transfer fee is not recorded, so it is never refunded. The original item is kept.
+
+### D21. Levels that were not bought: Provisional
+Enchantments from loot, villagers or books refund nothing (D5). Moving them costs 25% of the normal price, because 25% of nothing would make it free.
+
+### D22. Enchantments move between the same kind of item only: Accepted (original brief)
+Sword to sword, helmet to helmet. Kinds come from item tags, so tools from other mods count. The config can allow any item that accepts the enchantment.
+
+### D23. Limits that protect the tree: Provisional
+An enchantment cannot be recovered while another one on the item requires it. Otherwise players could buy Unbreaking to unlock Mending and then sell it back. Transferring it away is allowed, because that costs experience instead of returning it.
+Curses cannot be removed or moved. The enchantment tag `evenmoreenchanting:not_removable` controls this.

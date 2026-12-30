@@ -7,8 +7,8 @@ import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Allowed;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Refused;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -48,8 +48,8 @@ final class ModCommands {
             case Refused refused -> throw REFUSED.create(refused.message());
             case Allowed allowed -> {
                 source.sendSuccess(() -> Component.translatable(KEY + "upgrade.success",
-                        Enchantment.getFullname(enchantment, allowed.newLevel()), allowed.cost()), true);
-                yield allowed.newLevel();
+                        Enchantment.getFullname(enchantment, allowed.level()), allowed.points()), true);
+                yield allowed.level();
             }
         };
     }
@@ -67,7 +67,7 @@ final class ModCommands {
         source.sendSuccess(() -> Component.translatable(KEY + "list.header", PlayerExperience.points(player), item.getHoverName()), false);
         lines.forEach(line -> source.sendSuccess(() -> line, false));
 
-        EnchantmentLedger ledger = item.getOrDefault(ModDataComponents.LEDGER.get(), EnchantmentLedger.EMPTY);
+        EnchantmentLedger ledger = EnchantedItems.ledger(item);
         long paid = ledger.payments().keySet().stream().mapToLong(ledger::totalPaid).sum();
         source.sendSuccess(() -> Component.translatable(KEY + "list.paid", paid), false);
         return lines.size();
@@ -77,7 +77,7 @@ final class ModCommands {
         return switch (offer.result()) {
             case Refused refused -> refused.message().copy().withStyle(ChatFormatting.DARK_GRAY);
             case Allowed allowed -> Component.translatable(KEY + "list.available",
-                            Enchantment.getFullname(offer.enchantment(), allowed.newLevel()), allowed.cost(), offer.tier())
+                            Enchantment.getFullname(offer.enchantment(), allowed.level()), allowed.points(), offer.tier())
                     .withStyle(ChatFormatting.GREEN);
         };
     }

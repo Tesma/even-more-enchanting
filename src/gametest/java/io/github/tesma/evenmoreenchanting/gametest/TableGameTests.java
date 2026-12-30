@@ -1,10 +1,13 @@
 package io.github.tesma.evenmoreenchanting.gametest;
 
 import static io.github.tesma.evenmoreenchanting.gametest.CoreGameTests.enchantment;
+import static io.github.tesma.evenmoreenchanting.gametest.CoreGameTests.price;
 
 import io.github.tesma.evenmoreenchanting.core.table.Bookshelves;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
 import io.github.tesma.evenmoreenchanting.core.table.TableTier;
+import io.github.tesma.evenmoreenchanting.core.upgrade.EnchantmentAction;
+import io.github.tesma.evenmoreenchanting.core.xp.ExperienceMath;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
 import io.github.tesma.evenmoreenchanting.neoforge.config.ProgressionConfig;
 import io.github.tesma.evenmoreenchanting.neoforge.table.ModTables;
@@ -45,29 +48,27 @@ final class TableGameTests {
     private TableGameTests() {}
 
     private static void tablesHaveThePlannedAbilities(GameTestHelper helper) {
-        Bookshelves shelves = new Bookshelves(3, 15);
-        check(helper, TableTier.BASIC, new TableCapabilities(1, 1, 150, false, shelves));
-        check(helper, TableTier.ADVANCED, new TableCapabilities(2, 255, 100, false, shelves));
-        check(helper, TableTier.MASTER, new TableCapabilities(3, 255, 85, false, shelves));
-        check(helper, TableTier.FORBIDDEN, new TableCapabilities(4, 255, 70, true, shelves));
+        // Compares with the defaults in TableTier, so this does not need updating after rebalancing.
+        for (TableTier tier : TableTier.values()) {
+            helper.assertValueEqual(ProgressionConfig.TABLES.capabilities(tier, 3),
+                    new TableCapabilities(tier.defaultMaxTier(), tier.defaultMaxLevel(), tier.defaultCostPercent(), tier.ignoresConflictsByDefault(),
+                            new Bookshelves(3, 15), tier.movesEnchantmentsByDefault(), tier.movesEnchantmentsByDefault()), tier + " table");
+        }
         helper.succeed();
-    }
-
-    private static void check(GameTestHelper helper, TableTier tier, TableCapabilities expected) {
-        helper.assertValueEqual(ProgressionConfig.TABLES.capabilities(tier, 3), expected, tier + " table");
     }
 
     private static void tableSellsUpgrades(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         TieredEnchantingMenu menu = open(helper, player, TableTier.BASIC, 0);
+        long remaining = PlayerExperience.points(player) - menu.capabilities().adjustCost(price(helper, Enchantments.SHARPNESS, 1));
         menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
 
         helper.assertTrue(click(helper, menu, player, Enchantments.SHARPNESS), "Sharpness I was refused");
         helper.assertValueEqual(level(helper, menu, Enchantments.SHARPNESS), 1, "level");
-        helper.assertValueEqual(PlayerExperience.points(player), 1395L - 75, "points after paying 150% of 50");
+        helper.assertValueEqual(PlayerExperience.points(player), remaining, "points after paying");
         helper.assertFalse(click(helper, menu, player, Enchantments.SHARPNESS), "A basic table sold level II");
         helper.assertFalse(click(helper, menu, player, Enchantments.MENDING), "A basic table sold a tier 3 enchantment");
-        helper.assertValueEqual(PlayerExperience.points(player), 1395L - 75, "points after refusals");
+        helper.assertValueEqual(PlayerExperience.points(player), remaining, "points after refusals");
         helper.succeed();
     }
 
@@ -104,7 +105,7 @@ final class TableGameTests {
         helper.assertFalse(click(helper, menu, player, Enchantments.VANISHING_CURSE), "Sold a curse");
         helper.assertFalse(click(helper, menu, player, Enchantments.EFFICIENCY), "Sold efficiency for a sword");
         helper.assertTrue(ItemStack.matches(menu.item(), new ItemStack(Items.DIAMOND_SWORD)), "Item was changed");
-        helper.assertValueEqual(PlayerExperience.points(player), 1395L, "points");
+        helper.assertValueEqual(PlayerExperience.points(player), ExperienceMath.totalPointsAtLevel(500), "points");
         helper.succeed();
     }
 
@@ -114,9 +115,9 @@ final class TableGameTests {
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 64));
         TieredEnchantingMenu menu = open(helper, player, TableTier.BASIC, 0);
 
-        menu.quickMoveStack(player, 29);
+        menu.quickMoveStack(player, 30);
         helper.assertTrue(menu.item().isEmpty(), "Dirt was accepted");
-        menu.quickMoveStack(player, 28);
+        menu.quickMoveStack(player, 29);
         helper.assertTrue(menu.item().is(Items.DIAMOND_SWORD), "Sword was not moved in");
         helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "Sword was duplicated");
         menu.quickMoveStack(player, 0);
@@ -194,7 +195,7 @@ final class TableGameTests {
     }
 
     private static boolean click(GameTestHelper helper, TieredEnchantingMenu menu, ServerPlayer player, ResourceKey<Enchantment> key) {
-        return menu.clickMenuButton(player, menu.buttonId(enchantment(helper, key)));
+        return menu.clickMenuButton(player, menu.buttonId(EnchantmentAction.UPGRADE, enchantment(helper, key)));
     }
 
     private static int level(GameTestHelper helper, TieredEnchantingMenu menu, ResourceKey<Enchantment> key) {
@@ -203,7 +204,7 @@ final class TableGameTests {
 
     private static ServerPlayer player(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
-        player.setExperienceLevels(30);
+        player.setExperienceLevels(500);
         return player;
     }
 }

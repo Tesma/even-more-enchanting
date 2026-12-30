@@ -1,13 +1,13 @@
 package io.github.tesma.evenmoreenchanting.core.upgrade;
 
-import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
+import static io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.refuse;
+
 import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentProgression;
 import io.github.tesma.evenmoreenchanting.core.progression.Prerequisite;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Allowed;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Reason;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Refused;
-import java.util.Locale;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -33,27 +33,22 @@ public record UpgradeRules(
         BiPredicate<ItemStack, Holder<Enchantment>> supports) {
 
     /** Checks an upgrade, including whether {@code availablePoints} can pay for it. */
-    public UpgradeResult check(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table, long availablePoints) {
-        UpgradeResult result = checkIgnoringCost(item, enchantment, table);
-        if (result instanceof Allowed allowed && allowed.cost() > availablePoints) {
+    public ActionResult check(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table, long availablePoints) {
+        ActionResult result = checkIgnoringCost(item, enchantment, table);
+        if (result instanceof Allowed allowed && allowed.points() > availablePoints) {
             return refuse(Reason.NOT_ENOUGH_EXPERIENCE,
-                    Enchantment.getFullname(enchantment, allowed.newLevel()), allowed.cost(), availablePoints);
+                    Enchantment.getFullname(enchantment, allowed.level()), allowed.points(), availablePoints);
         }
         return result;
     }
 
     /** Checks everything except the price. */
-    public UpgradeResult checkIgnoringCost(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
+    public ActionResult checkIgnoringCost(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
         EnchantmentProgression rules = progression.apply(enchantment);
         Component name = enchantment.value().description();
-        if (!rules.enabled()) {
-            return refuse(Reason.DISABLED, name);
-        }
-        if (!accepts(item, enchantment)) {
-            return refuse(Reason.NOT_APPLICABLE, name);
-        }
-        if (item.getCount() != 1) {
-            return refuse(Reason.STACKED);
+        Optional<Refused> basicProblem = basicProblem(item, enchantment, rules);
+        if (basicProblem.isPresent()) {
+            return basicProblem.get();
         }
 
         ItemEnchantments current = EnchantmentHelper.getEnchantmentsForCrafting(item);
@@ -72,18 +67,64 @@ public record UpgradeRules(
             return refuse(Reason.MISSING_BOOKSHELVES, Enchantment.getFullname(enchantment, newLevel), bookshelves);
         }
 
+        Optional<Refused> problem = treeProblem(item, current, enchantment, rules, table);
+        if (problem.isPresent()) {
+            return problem.get();
+        }
+        return new Allowed(newLevel, table.adjustCost(rules.cost().pointsFor(newLevel)));
+    }
+
+    /** Checks whether an item could receive an enchantment from another item. The price is up to the caller. */
+    public ActionResult checkReceiving(ItemStack item, Holder<Enchantment> enchantment, int level, TableCapabilities table) {
+        EnchantmentProgression rules = progression.apply(enchantment);
+        Component name = enchantment.value().description();
+        Optional<Refused> basicProblem = basicProblem(item, enchantment, rules);
+        if (basicProblem.isPresent()) {
+            return basicProblem.get();
+        }
+        ItemEnchantments current = EnchantmentHelper.getEnchantmentsForCrafting(item);
+        if (current.getLevel(enchantment) > 0) {
+            return refuse(Reason.ALREADY_PRESENT, name);
+        }
+        if (rules.tier() > table.maxTier()) {
+            return refuse(Reason.TIER_TOO_LOW, name, rules.tier());
+        }
+        if (level > table.maxLevel()) {
+            return refuse(Reason.TABLE_LEVEL, name);
+        }
+        Optional<Refused> treeProblem = treeProblem(item, current, enchantment, rules, table);
+        return treeProblem.isPresent() ? treeProblem.get() : new Allowed(level, 0);
+    }
+
+    private Optional<Refused> basicProblem(ItemStack item, Holder<Enchantment> enchantment, EnchantmentProgression rules) {
+        Component name = enchantment.value().description();
+        if (!rules.enabled()) {
+            return Optional.of(refuse(Reason.DISABLED, name));
+        }
+        if (!accepts(item, enchantment)) {
+            return Optional.of(refuse(Reason.NOT_APPLICABLE, name));
+        }
+        if (item.getCount() != 1) {
+            return Optional.of(refuse(Reason.STACKED));
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Refused> treeProblem(ItemStack item, ItemEnchantments current, Holder<Enchantment> enchantment,
+            EnchantmentProgression rules, TableCapabilities table) {
+        Component name = enchantment.value().description();
         Optional<Component> missing = missingPrerequisite(item, current, rules);
         if (missing.isPresent()) {
-            return refuse(Reason.MISSING_PREREQUISITE, name, missing.get());
+            return Optional.of(refuse(Reason.MISSING_PREREQUISITE, name, missing.get()));
         }
         if (!table.ignoresConflicts()) {
             for (Holder<Enchantment> other : current.keySet()) {
                 if (!other.equals(enchantment) && !Enchantment.areCompatible(enchantment, other)) {
-                    return refuse(Reason.CONFLICT, name, other.value().description());
+                    return Optional.of(refuse(Reason.CONFLICT, name, other.value().description()));
                 }
             }
         }
-        return new Allowed(newLevel, table.adjustCost(rules.cost().pointsFor(newLevel)));
+        return Optional.empty();
     }
 
     /** Enchanted books accept every enchantment, which would make an enchantment's list of items meaningless. */
@@ -104,10 +145,5 @@ public record UpgradeRules(
             }
         }
         return Optional.empty();
-    }
-
-    private static Refused refuse(Reason reason, Object... details) {
-        String key = EvenMoreEnchanting.MOD_ID + ".refusal." + reason.name().toLowerCase(Locale.ROOT);
-        return new Refused(reason, Component.translatable(key, details));
     }
 }

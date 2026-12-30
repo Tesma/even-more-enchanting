@@ -18,7 +18,9 @@ public final class TableConfig {
             ModConfigSpec.IntValue maxTier,
             ModConfigSpec.IntValue maxLevel,
             ModConfigSpec.IntValue costPercent,
-            ModConfigSpec.BooleanValue ignoresConflicts) {}
+            ModConfigSpec.BooleanValue ignoresConflicts,
+            ModConfigSpec.BooleanValue allowsTransfer,
+            ModConfigSpec.BooleanValue allowsRecovery) {}
 
     TableConfig(ModConfigSpec.Builder builder) {
         builder.translation(KEY + "title").push("tables");
@@ -41,7 +43,13 @@ public final class TableConfig {
                             .defineInRange("cost_percent", tier.defaultCostPercent(), 0, 10_000),
                     builder.comment("Whether this table can combine enchantments that normally exclude each other.")
                             .translation(KEY + "ignores_conflicts")
-                            .define("ignores_conflicts", tier.ignoresConflictsByDefault())));
+                            .define("ignores_conflicts", tier.ignoresConflictsByDefault()),
+                    builder.comment("Whether enchantments can be moved to another item at this table.")
+                            .translation(KEY + "allows_transfer")
+                            .define("allows_transfer", tier.movesEnchantmentsByDefault()),
+                    builder.comment("Whether enchantments can be removed for experience at this table.")
+                            .translation(KEY + "allows_recovery")
+                            .define("allows_recovery", tier.movesEnchantmentsByDefault())));
             builder.pop();
         }
         builder.pop();
@@ -50,7 +58,8 @@ public final class TableConfig {
     public TableCapabilities capabilities(TableTier tier, int bookshelfPower) {
         Settings settings = tables.get(tier);
         return new TableCapabilities(settings.maxTier.getAsInt(), settings.maxLevel.getAsInt(), settings.costPercent.getAsInt(),
-                settings.ignoresConflicts.getAsBoolean(), new Bookshelves(bookshelfPower, bookshelvesForMaxLevel()));
+                settings.ignoresConflicts.getAsBoolean(), new Bookshelves(bookshelfPower, bookshelvesForMaxLevel()),
+                settings.allowsTransfer.getAsBoolean(), settings.allowsRecovery.getAsBoolean());
     }
 
     public int bookshelvesForMaxLevel() {

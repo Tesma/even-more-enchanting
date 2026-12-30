@@ -1,15 +1,16 @@
 package io.github.tesma.evenmoreenchanting.gametest;
 
 import static io.github.tesma.evenmoreenchanting.gametest.CoreGameTests.enchantment;
+import static io.github.tesma.evenmoreenchanting.gametest.CoreGameTests.price;
 
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.progression.Prerequisite;
 import io.github.tesma.evenmoreenchanting.core.table.Bookshelves;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Allowed;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Reason;
-import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeResult.Refused;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
+import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
 import io.github.tesma.evenmoreenchanting.neoforge.EnchantmentUpgrader;
 import io.github.tesma.evenmoreenchanting.neoforge.ModDataComponents;
@@ -54,24 +55,25 @@ final class UpgradeGameTests {
     private UpgradeGameTests() {}
 
     private static void upgradeTakesPaymentAndRecordsIt(GameTestHelper helper) {
-        ServerPlayer player = player(helper, GameType.SURVIVAL, 30);
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
+        long before = PlayerExperience.points(player);
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         Holder<Enchantment> sharpness = enchantment(helper, Enchantments.SHARPNESS);
 
-        helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, sharpness, ANY), new Allowed(1, 50), "first upgrade");
-        helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, sharpness, ANY), new Allowed(2, 100), "second upgrade");
+        helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, sharpness, ANY), new Allowed(1, price(helper, Enchantments.SHARPNESS, 1)), "first upgrade");
+        helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, sharpness, ANY), new Allowed(2, price(helper, Enchantments.SHARPNESS, 2)), "second upgrade");
         helper.assertValueEqual(sword.getEnchantmentLevel(sharpness), 2, "level");
-        helper.assertValueEqual(PlayerExperience.points(player), 1395L - 150, "remaining points");
-        helper.assertValueEqual(ledger(sword).totalPaid(Enchantments.SHARPNESS), 150L, "recorded payment");
+        long paid = price(helper, Enchantments.SHARPNESS, 1) + price(helper, Enchantments.SHARPNESS, 2);
+        helper.assertValueEqual(PlayerExperience.points(player), before - paid, "remaining points");
+        helper.assertValueEqual(ledger(sword).totalPaid(Enchantments.SHARPNESS), paid, "recorded payment");
         helper.succeed();
     }
 
     private static void refusedUpgradeChangesNothing(GameTestHelper helper) {
-        ServerPlayer player = player(helper, GameType.SURVIVAL, 5);
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 0);
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         long before = PlayerExperience.points(player);
 
-        // Looting costs 200 points, level 5 is only 55.
         expect(helper, EnchantmentUpgrader.upgrade(player, sword, enchantment(helper, Enchantments.LOOTING), ANY), Reason.NOT_ENOUGH_EXPERIENCE);
         helper.assertValueEqual(PlayerExperience.points(player), before, "points");
         helper.assertTrue(ItemStack.matches(sword, new ItemStack(Items.DIAMOND_SWORD)), "Item was changed");
@@ -79,7 +81,7 @@ final class UpgradeGameTests {
     }
 
     private static void refusalsHaveTheRightReason(GameTestHelper helper) {
-        TableCapabilities basic = new TableCapabilities(1, 1, 100, false, Bookshelves.NOT_NEEDED);
+        TableCapabilities basic = new TableCapabilities(1, 1, 100, false, Bookshelves.NOT_NEEDED, true, true);
         ItemStack sharpSword = enchanted(helper, Enchantments.SHARPNESS, 1);
 
         refuses(helper, sharpSword, Enchantments.VANISHING_CURSE, ANY, Reason.DISABLED);
@@ -96,21 +98,21 @@ final class UpgradeGameTests {
     }
 
     private static void prerequisiteUnlocksUpgrade(GameTestHelper helper) {
-        ServerPlayer player = player(helper, GameType.SURVIVAL, 40);
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
         ItemStack sword = enchanted(helper, Enchantments.UNBREAKING, 3);
         helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, enchantment(helper, Enchantments.MENDING), ANY),
-                new Allowed(1, 1000), "mending after unbreaking III");
+                new Allowed(1, price(helper, Enchantments.MENDING, 1)), "mending after unbreaking III");
         helper.succeed();
     }
 
     private static void conflictsCanBeBypassed(GameTestHelper helper) {
-        ServerPlayer player = player(helper, GameType.SURVIVAL, 30);
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
         ItemStack sword = enchanted(helper, Enchantments.SHARPNESS, 1);
-        TableCapabilities forbidden = new TableCapabilities(4, 255, 50, true, Bookshelves.NOT_NEEDED);
+        TableCapabilities forbidden = new TableCapabilities(4, 255, 50, true, Bookshelves.NOT_NEEDED, true, true);
         Holder<Enchantment> smite = enchantment(helper, Enchantments.SMITE);
 
         long normalPrice = ProgressionData.of(smite).cost().pointsFor(1);
-        helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, smite, forbidden), new Allowed(1, normalPrice / 2), "smite at half price");
+        helper.assertValueEqual(EnchantmentUpgrader.upgrade(player, sword, smite, forbidden), new Allowed(1, Math.ceilDiv(normalPrice, 2)), "smite at half price");
         helper.assertValueEqual(sword.getEnchantmentLevel(enchantment(helper, Enchantments.SHARPNESS)), 1, "sharpness");
         helper.succeed();
     }
@@ -125,14 +127,14 @@ final class UpgradeGameTests {
     }
 
     private static void lostLevelsLeaveTheLedger(GameTestHelper helper) {
-        ServerPlayer player = player(helper, GameType.SURVIVAL, 30);
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         sword.set(ModDataComponents.LEDGER.get(), EnchantmentLedger.EMPTY
                 .withPayment(Enchantments.SHARPNESS, 1, 5000)
                 .withPayment(Enchantments.LOOTING, 1, 5000));
 
         EnchantmentUpgrader.upgrade(player, sword, enchantment(helper, Enchantments.SHARPNESS), ANY);
-        helper.assertValueEqual(ledger(sword), EnchantmentLedger.EMPTY.withPayment(Enchantments.SHARPNESS, 1, 50), "ledger");
+        helper.assertValueEqual(ledger(sword), EnchantmentLedger.EMPTY.withPayment(Enchantments.SHARPNESS, 1, price(helper, Enchantments.SHARPNESS, 1)), "ledger");
         helper.succeed();
     }
 
@@ -164,20 +166,21 @@ final class UpgradeGameTests {
     }
 
     private static void commandsWork(GameTestHelper helper) {
-        ServerPlayer player = player(helper, GameType.SURVIVAL, 30);
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        long before = PlayerExperience.points(player);
         MessageRecorder chat = new MessageRecorder();
         CommandSourceStack source = player.createCommandSourceStack().withSource(chat).withPermission(PermissionSet.ALL_PERMISSIONS);
         Commands commands = helper.getLevel().getServer().getCommands();
         Holder<Enchantment> sharpness = enchantment(helper, Enchantments.SHARPNESS);
 
         commands.performPrefixedCommand(source, "evenmoreenchanting list");
-        chat.assertReceived(helper, "Sharpness I: 50 points, tier 1");
+        chat.assertReceived(helper, "Sharpness I: " + price(helper, Enchantments.SHARPNESS, 1) + " points, tier " + ProgressionData.of(sharpness).tier());
         chat.assertReceived(helper, "Mending requires Unbreaking III");
-        helper.assertValueEqual(PlayerExperience.points(player), 1395L, "points after list");
+        helper.assertValueEqual(PlayerExperience.points(player), before, "points after list");
 
         commands.performPrefixedCommand(source, "evenmoreenchanting upgrade minecraft:sharpness");
-        chat.assertReceived(helper, "Upgraded to Sharpness I for 50 experience points");
+        chat.assertReceived(helper, "Upgraded to Sharpness I for " + price(helper, Enchantments.SHARPNESS, 1) + " experience points");
         helper.assertValueEqual(player.getMainHandItem().getEnchantmentLevel(sharpness), 1, "level");
 
         commands.performPrefixedCommand(source, "evenmoreenchanting upgrade minecraft:smite");
@@ -218,10 +221,10 @@ final class UpgradeGameTests {
     }
 
     private static void refuses(GameTestHelper helper, ItemStack item, ResourceKey<Enchantment> key, TableCapabilities table, Reason reason) {
-        expect(helper, EnchantmentUpgrader.check(player(helper, GameType.SURVIVAL, 100), item, enchantment(helper, key), table), reason);
+        expect(helper, EnchantmentUpgrader.check(player(helper, GameType.SURVIVAL, 500), item, enchantment(helper, key), table), reason);
     }
 
-    private static void expect(GameTestHelper helper, UpgradeResult result, Reason reason) {
+    private static void expect(GameTestHelper helper, ActionResult result, Reason reason) {
         helper.assertTrue(result instanceof Refused refused && refused.reason() == reason, "Expected " + reason + ", got " + result);
         String message = ((Refused) result).message().getString();
         helper.assertFalse(message.contains("evenmoreenchanting."), "Missing translation: " + message);

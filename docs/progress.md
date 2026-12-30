@@ -1,13 +1,16 @@
 # Progress
 
-**Current phase:** 5 is complete. Next: 6, transfer and XP recovery.
+**Current phase:** 6, transfer and XP recovery. Code complete, waiting to be tried by the author and merged.
 
-- [x] Four tables sharing one block class, one menu and one screen
-- [x] Settings per table in the config
-- [x] Bookshelves limit the level
-- [x] Recipes, drops, recipe unlocks, placeholder textures
+- [x] Recovery: remove an enchantment for 50% of what was paid
+- [x] Transfer: move an enchantment to the same kind of item for 25% of what was paid
+- [x] Both on the Master and Forbidden tables, with settings in the config
+- [x] Every known duplication route has a test
+- [x] Every vanilla enchantment has an editable price, see [balancing.md](balancing.md)
 - [x] Screen checked in the real client with screenshots
-- [x] Tried in the game by the author
+- [ ] Tried in the game by the author
+
+From the original brief, moved to Phase 7: item costs, for upgrades (Nether Star) as well as transfers. They need the same new code.
 
 Not tested yet: a separate client receiving the config and data map from a dedicated server.
 
@@ -60,3 +63,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Added the ledger, progression data map, config and in-game tests.
 - **2026-12-30:** Phase 3 merged. Phase 4: upgrade rules, payment, prerequisites and commands.
 - **2026-12-30:** Phase 4 tried by the author and merged. Phase 5: the four enchanting tables.
+- **2026-12-30:** Phase 5 tried by the author and merged. Phase 6: recovery, transfer and exploit tests.

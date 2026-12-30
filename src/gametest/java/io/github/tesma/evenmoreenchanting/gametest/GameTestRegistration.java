@@ -29,6 +29,7 @@ final class GameTestRegistration {
         Map<String, Consumer<GameTestHelper>> tests = new HashMap<>(CoreGameTests.TESTS);
         tests.putAll(UpgradeGameTests.TESTS);
         tests.putAll(TableGameTests.TESTS);
+        tests.putAll(TransferGameTests.TESTS);
         return tests;
     }
 

@@ -10,7 +10,7 @@ Each piece of information about an enchantment lives in the place Minecraft or N
 |---|---|---|
 | Name, max level, applicable items, incompatibilities, vanilla-style effects | Vanilla enchantment JSON: `data/<ns>/enchantment/*.json` | World restart |
 | Our tier, XP cost curve, item requirements, prerequisites, enabled flag | NeoForge **data map** attached to the enchantment registry | `/reload` |
-| Table capabilities (max tier, max level, price, conflicts, bookshelves) | NeoForge **synced config**, section `tables` (D17) | File save |
+| Table capabilities (max tier, max level, price, conflicts, bookshelves, transfer, recovery) | NeoForge **synced config**, section `tables` (D17) | File save |
 | Global rules (recovery %, transfer restriction mode) | NeoForge **synced config** (TOML, decided by the server and sent to clients) | File save |
 | Tooltips, particles, UI preferences | NeoForge **client config** | File save |
 | What was actually paid for the enchantments on an item | **Data component** on the item stack (the ledger) | Saved with the item |
@@ -32,7 +32,7 @@ One Gradle module for now (D2). `<root>` is `io.github.tesma.evenmoreenchanting`
 │   ├── progression/ Data about each enchantment: tier, price, prerequisites
 │   ├── upgrade/     "Can this be upgraded, at what price, and if not, why?"
 │   ├── ledger/      What was paid, per enchantment and level; recovery calculation
-│   ├── transfer/    Transfer rules and conflict resolution
+│   ├── transfer/    Rules for recovery and transfer
 │   ├── table/       The four tables, what a table can do, bookshelf rule
 │   └── xp/          Conversion between XP points and XP levels
 ├── enchantment/     Our effect components and behaviours (Ricochet, Vampirism…)
@@ -77,7 +77,7 @@ The client never sends a cost or a level. It sends an intention, and the server 
 ## Hard problems
 
 1. **XP is not linear.** Going from level 29 to 30 takes far more points than from 1 to 2. All costs and refunds are stored in **points**; levels are display only.
-2. **Duplicated XP.** Every route that removes enchantments must also settle the ledger. The grindstone is the clearest case: its result is a copy of the item, so our ledger **does** stay on it. Remove Sharpness there, add it back with a cheap book, and the old payment would count again. This must be fixed in Phase 6 before recovery is available. Anvil merges, smithing upgrades and crafting repair each need a test.
+2. **Duplicated XP.** Every route that removes enchantments must also settle the ledger. The grindstone is the clearest case: its result is a copy of the item, so our ledger **does** stay on it. Remove Sharpness there, add it back with a cheap book, and the old payment would count again. `GrindstoneLedgerCleanup` therefore clears it from the result. Grindstone, anvil, smithing and crafting repair each have a game test. An anvil keeps the payments of the left item only.
 3. **Items changed outside our mod.** Commands and other mods can change enchantments without touching the ledger. Rule: recover only what is recorded **and** still present on the item.
 4. **Definitions that disappear.** A mod may be removed or a tier renamed while items still refer to it. Unknown entries must be ignored and logged, never crash.
 5. **Two sources of truth in multiplayer.** The client needs costs for display; the server decides. The data map is synced, and the server always recalculates.

@@ -1,9 +1,10 @@
 package io.github.tesma.evenmoreenchanting.core.xp;
 
+import com.google.common.math.LongMath;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
-/** Reads and spends a player's experience in points. */
+/** Reads and changes a player's experience in points. */
 public final class PlayerExperience {
     private PlayerExperience() {}
 
@@ -26,9 +27,22 @@ public final class PlayerExperience {
         if (points == 0) {
             return;
         }
-        int level = ExperienceMath.levelAtTotalPoints(remaining);
+        set(player, remaining);
+    }
+
+    public static void give(ServerPlayer player, long points) {
+        if (points < 0) {
+            throw new IllegalArgumentException("Cannot give " + points + " points");
+        }
+        if (points > 0) {
+            set(player, LongMath.saturatedAdd(points(player), points));
+        }
+    }
+
+    private static void set(ServerPlayer player, long points) {
+        int level = ExperienceMath.levelAtTotalPoints(points);
         // The level must be set first: the progress bar is relative to it.
         player.setExperienceLevels(level);
-        player.setExperiencePoints((int) (remaining - ExperienceMath.totalPointsAtLevel(level)));
+        player.setExperiencePoints((int) (points - ExperienceMath.totalPointsAtLevel(level)));
     }
 }

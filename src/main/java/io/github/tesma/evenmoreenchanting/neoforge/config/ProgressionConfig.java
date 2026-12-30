@@ -14,6 +14,7 @@ public final class ProgressionConfig {
             .defineInRange("fallback_points_per_anvil_cost", 50, 0, 1_000_000);
 
     public static final TableConfig TABLES = new TableConfig(BUILDER);
+    public static final TransferConfig TRANSFERS = new TransferConfig(BUILDER);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
