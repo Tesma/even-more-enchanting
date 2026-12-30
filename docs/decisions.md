@@ -1,0 +1,45 @@
+# Decisions
+
+D1 to D9 were accepted on 2026-12-30. An accepted decision is changed by adding a new entry, not by quietly editing the old one.
+
+## Technical
+
+### D1. Target Minecraft 26.4.1 with NeoForge 26.4.1.x-beta: Accepted
+26.4.1 is the hotfix for 26.4 and the version NeoForge currently builds against. Every 26.4 NeoForge build so far is a beta, so its API may still change.
+*Alternative:* 26.3, which has non-beta builds. Safer today, but means porting later.
+*Rule:* pin one exact NeoForge version, update it on purpose, and do not publish a stable release on a beta loader.
+
+### D2. One Gradle module now, split when Fabric work starts: Accepted
+`core` stays free of NeoForge imports, enforced by a test.
+*Alternatives:* common/neoforge/fabric modules from day one (more build complexity while learning); Architectury (adds a runtime dependency for every player).
+*Why it is safe to wait:* Minecraft now ships with Mojang's official names, so vanilla code reads the same on both loaders. Splitting is mostly moving folders.
+
+### D3. Progression data in a NeoForge data map: Accepted
+Reloadable, synced, accepts tags, and attaches to other mods' enchantments.
+*Cost:* data maps are NeoForge-only. The data format lives in `core`; only the loading lives in `neoforge`, so Fabric would need its own loader for the same data.
+
+### D4. Descriptions use `enchantment.<ns>.<path>.desc`: Accepted
+This is the key format used by the Enchantment Descriptions mod, so mods that already support it work with ours. Our tooltip turns itself off if that mod is installed, to avoid showing text twice.
+*Caution:* the `description` field in enchantment JSON is actually the enchantment's **name**.
+
+### D5. The ledger stores points actually paid, per enchantment and level: Accepted
+Changing costs or table multipliers later never changes what an existing item can refund.
+Transfer moves the entries. Enchantments with no entry (loot, villagers, other mods) refund 0 by default, with a config option for a flat value.
+
+## Gameplay and naming
+
+### D6. Does progress belong to the item or the player?: Accepted: the item
+The recovery and transfer features describe XP invested in a tool, so the tree is a view of that item. No separate player unlocks at first.
+*Alternative:* players permanently unlock enchantments, then apply them. A different game, with extra per-player data.
+
+### D7. What happens to the vanilla enchanting table, books, villagers and anvil?: Accepted: leave them working
+Best for modpack compatibility, but players can skip our progression. A config option could disable the vanilla table later.
+
+### D8. How far does Indestructible go?: Accepted: durability only
+The item never loses durability, but can still burn in lava or fall into the void. Offered only on items that have durability.
+
+### D9. Names and licence: Accepted
+Mod id `evenmoreenchanting`, base package `io.github.tesma.evenmoreenchanting`, licence MIT. Mod id and package are painful to change after release.
+
+### D10. What does Ricochet reflect?: Open, can wait for Phase 7
+Projectiles only, or melee damage as well? Always, by chance, or only on a well-timed block?

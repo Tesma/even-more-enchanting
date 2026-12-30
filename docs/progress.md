@@ -1,0 +1,50 @@
+# Progress
+
+**Current phase:** 2, development environment.
+
+- [x] Java 25 and Git installed
+- [x] Project builds; empty mod loads on the client and on a dedicated server
+- [x] CI workflow written (not run yet: needs the GitHub repository)
+- [x] First commit
+- [ ] IntelliJ IDEA installed and project opened
+- [ ] GitHub repository created, CI green
+
+## Verified environment (2026-12-30)
+
+| Component | Version | Source |
+|---|---|---|
+| Minecraft | 26.4.1 (released 2026-12-17) | Mojang version manifest |
+| Java | 25 | Mojang 26.4.1 metadata |
+| NeoForge | 26.4.1.7-beta | NeoForge Maven |
+| ModDevGradle | 2.0.152 | Official MDK for 26.4.1 |
+| Gradle | 9.2.1, through the wrapper | Official MDK for 26.4.1 |
+| Names (mappings) | Mojang's official names; the game is no longer obfuscated | 26.1 primer |
+
+NeoForge's documentation site is labelled **26.1**. For 26.2 to 26.4.1 changes, check the [primers](https://github.com/neoforged/.github/tree/main/primers) and the decompiled source in the IDE.
+
+If Gradle reports "No defined toolchain download url", it did not find your Java 25. Add its folder to `~/.gradle/gradle.properties`:
+`org.gradle.java.installations.paths=C:/path/to/jdk-25`
+
+## Roadmap
+
+| Phase | Builds | Needs | Done when |
+|---|---|---|---|
+| 1. Planning | These documents | – | Decisions approved |
+| 2. Environment | IDE, MDK project, Git, GitHub, CI build | 1 | Client and dedicated server start with our empty mod |
+| 3. Core | Registration, config, data map, ledger component, tests | 2 | JUnit and one game test run in CI |
+| 4. Progression | Tiers, costs, prerequisites, upgrade operation | 3 | Upgrading works through a debug command |
+| 5. Tables | `table_tier`, one block/menu, then the other three | 4 | All four tables work with a plain screen |
+| 6. Transfer and recovery | Transfer rules, refunds, exploit tests | 4, 5 | Every duplication route has a test |
+| 7. New enchantments | Indestructible, Vampirism, Auto Smelter, Ricochet | 3 (tier rules: 4) | Each has game tests |
+| 8. Interface | Tree screen, tooltips, localization | 4, 5, 6 | Usable without commands |
+| 9. Compatibility | Named mods, profiling | 5–8 | A written list of what was tested |
+| 10. Release | JAR, README, publishing | All | Stable NeoForge available for the target version |
+
+Two adjustments to the original brief:
+- The upgrade logic gets a debug command in Phase 4, so it can be tested before any block or screen exists.
+- New enchantments start with Indestructible, which may need only JSON, and end with Ricochet, which has the most open design.
+
+## Log
+
+- **2026-12-30:** Researched the toolchain, wrote the architecture proposal. No code yet.
+- **2026-12-30:** Decisions D1 to D9 accepted. Created the project from the official template. The empty mod loads on client and dedicated server.
