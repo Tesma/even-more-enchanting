@@ -274,6 +274,7 @@ final class TransferGameTests {
             TieredEnchantingMenu menu = new TieredEnchantingMenu(1, player.getInventory(),
                     ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BlockPos.ZERO).above(40)), ModTables.block(tier));
             boolean strong = tier.movesEnchantmentsByDefault();
+            helper.assertFalse(menu.getSlot(1).mayPlace(new ItemStack(Items.IRON_SWORD)), tier + " accepts a second item without a first");
             menu.getSlot(0).set(bought(helper, player, Items.DIAMOND_SWORD, Enchantments.SHARPNESS, 1));
             helper.assertValueEqual(menu.getSlot(1).mayPlace(new ItemStack(Items.IRON_SWORD)), strong, tier + " accepts a second item");
             menu.getSlot(1).set(new ItemStack(Items.IRON_SWORD));
@@ -283,6 +284,11 @@ final class TransferGameTests {
             helper.assertValueEqual(level(helper, menu.target(), Enchantments.SHARPNESS), strong ? 1 : 0, tier + " target level");
             menu.getSlot(0).set(menu.target().copy());
             helper.assertValueEqual(menu.clickMenuButton(player, menu.buttonId(EnchantmentAction.RECOVER, sharpness)), strong, tier + " recovers");
+
+            menu.getSlot(0).set(ItemStack.EMPTY);
+            menu.getSlot(1).set(new ItemStack(Items.IRON_SWORD));
+            helper.assertTrue(menu.getSlot(1).mayPickup(player), tier + " keeps the second item");
+            helper.assertFalse(menu.getSlot(1).mayPlace(new ItemStack(Items.IRON_SWORD)), tier + " takes the second item back without a first");
         }
         helper.succeed();
     }

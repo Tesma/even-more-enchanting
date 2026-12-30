@@ -9,6 +9,7 @@ import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /** Checks and carries out upgrades. The only place that raises an enchantment and takes the payment. */
 public final class EnchantmentUpgrader {
@@ -28,6 +30,14 @@ public final class EnchantmentUpgrader {
     /** What would happen if this player bought the next level now. */
     public static ActionResult check(Player player, ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
         return Payment.priceFor(player, rules(player.registryAccess()).check(item, enchantment, table, Payment.budget(player)));
+    }
+
+    /** What the next level costs, even if something else is missing. Empty at the maximum level. */
+    public static Optional<Allowed> price(Player player, ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
+        int level = EnchantmentHelper.getEnchantmentsForCrafting(item).getLevel(enchantment) + 1;
+        return level > enchantment.value().getMaxLevel()
+                ? Optional.empty()
+                : Optional.of(Payment.priceFor(player, rules(player.registryAccess()).price(enchantment, level, table)));
     }
 
     /** Every enchantment that fits the item, lowest tier first, including those that cannot be bought right now. */

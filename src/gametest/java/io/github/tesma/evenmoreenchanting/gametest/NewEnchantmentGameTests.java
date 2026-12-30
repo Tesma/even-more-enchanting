@@ -21,7 +21,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -42,6 +41,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,6 +74,8 @@ final class NewEnchantmentGameTests {
             Map.entry("ricochet_returns_arrows_once", NewEnchantmentGameTests::ricochetReturnsArrowsOnce));
 
     private static final int ROW_LENGTH = 9;
+    /** Tests run next to each other, so one that ends must not stop a chunk that another one still needs. */
+    private static final Map<ChunkPos, Integer> CHUNK_USERS = new HashMap<>();
 
     private NewEnchantmentGameTests() {}
 
@@ -316,7 +318,9 @@ final class NewEnchantmentGameTests {
     private static void setRowLoaded(GameTestHelper helper, boolean loaded) {
         for (int distance : new int[] {-1, ROW_LENGTH}) {
             BlockPos pos = pos(helper, distance);
-            helper.getLevel().setChunkForced(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), loaded);
+            ChunkPos chunk = ChunkPos.containing(pos);
+            int users = CHUNK_USERS.merge(chunk, loaded ? 1 : -1, Integer::sum);
+            helper.getLevel().setChunkForced(chunk.x(), chunk.z(), users > 0);
         }
     }
 

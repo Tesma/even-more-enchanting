@@ -40,19 +40,37 @@ import net.minecraft.world.level.GameType;
 final class UpgradeGameTests {
     private static final TableCapabilities ANY = TableCapabilities.UNRESTRICTED;
 
-    static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of(
-            "upgrade_takes_payment_and_records_it", UpgradeGameTests::upgradeTakesPaymentAndRecordsIt,
-            "refused_upgrade_changes_nothing", UpgradeGameTests::refusedUpgradeChangesNothing,
-            "refusals_have_the_right_reason", UpgradeGameTests::refusalsHaveTheRightReason,
-            "prerequisite_unlocks_upgrade", UpgradeGameTests::prerequisiteUnlocksUpgrade,
-            "conflicts_can_be_bypassed", UpgradeGameTests::conflictsCanBeBypassed,
-            "creative_upgrade_is_free_and_worthless", UpgradeGameTests::creativeUpgradeIsFreeAndWorthless,
-            "lost_levels_leave_the_ledger", UpgradeGameTests::lostLevelsLeaveTheLedger,
-            "spending_is_exact", UpgradeGameTests::spendingIsExact,
-            "shipped_prerequisites_can_be_met", UpgradeGameTests::shippedPrerequisitesCanBeMet,
-            "commands_work", UpgradeGameTests::commandsWork);
+    static final Map<String, Consumer<GameTestHelper>> TESTS = Map.ofEntries(
+            Map.entry("upgrade_takes_payment_and_records_it", UpgradeGameTests::upgradeTakesPaymentAndRecordsIt),
+            Map.entry("refused_upgrade_changes_nothing", UpgradeGameTests::refusedUpgradeChangesNothing),
+            Map.entry("refusals_have_the_right_reason", UpgradeGameTests::refusalsHaveTheRightReason),
+            Map.entry("prerequisite_unlocks_upgrade", UpgradeGameTests::prerequisiteUnlocksUpgrade),
+            Map.entry("conflicts_can_be_bypassed", UpgradeGameTests::conflictsCanBeBypassed),
+            Map.entry("creative_upgrade_is_free_and_worthless", UpgradeGameTests::creativeUpgradeIsFreeAndWorthless),
+            Map.entry("lost_levels_leave_the_ledger", UpgradeGameTests::lostLevelsLeaveTheLedger),
+            Map.entry("spending_is_exact", UpgradeGameTests::spendingIsExact),
+            Map.entry("shipped_prerequisites_can_be_met", UpgradeGameTests::shippedPrerequisitesCanBeMet),
+            Map.entry("commands_work", UpgradeGameTests::commandsWork),
+            Map.entry("locked_enchantments_are_explained", UpgradeGameTests::lockedEnchantmentsAreExplained));
 
     private UpgradeGameTests() {}
+
+    /** The table shows prices and conflicts of enchantments that cannot be bought yet. */
+    private static void lockedEnchantmentsAreExplained(GameTestHelper helper) {
+        ServerPlayer player = player(helper, GameType.SURVIVAL, 0);
+        Holder<Enchantment> mending = enchantment(helper, Enchantments.MENDING);
+        ItemStack bow = new ItemStack(Items.BOW);
+        helper.assertValueEqual(EnchantmentUpgrader.price(player, bow, mending, ANY).orElseThrow().points(), price(helper, Enchantments.MENDING, 1), "price without experience and prerequisite");
+        helper.assertTrue(EnchantmentUpgrader.rules(player.registryAccess()).conflictProblem(bow, mending, ANY).isEmpty(), "Mending conflicts with nothing");
+
+        bow.enchant(enchantment(helper, Enchantments.INFINITY), 1);
+        refuses(helper, bow, Enchantments.MENDING, ANY, Reason.MISSING_PREREQUISITE);
+        helper.assertValueEqual(EnchantmentUpgrader.rules(player.registryAccess()).conflictProblem(bow, mending, ANY).orElseThrow().reason(), Reason.CONFLICT, "conflict behind the missing prerequisite");
+
+        ItemStack mended = enchanted(helper, Enchantments.MENDING, 1);
+        helper.assertTrue(EnchantmentUpgrader.price(player, mended, mending, ANY).isEmpty(), "The maximum level has a price");
+        helper.succeed();
+    }
 
     private static void upgradeTakesPaymentAndRecordsIt(GameTestHelper helper) {
         ServerPlayer player = player(helper, GameType.SURVIVAL, 500);
@@ -175,7 +193,7 @@ final class UpgradeGameTests {
         Holder<Enchantment> sharpness = enchantment(helper, Enchantments.SHARPNESS);
 
         commands.performPrefixedCommand(source, "evenmoreenchanting list");
-        chat.assertReceived(helper, "Sharpness I: " + price(helper, Enchantments.SHARPNESS, 1) + " points, tier " + ProgressionData.of(sharpness).tier());
+        chat.assertReceived(helper, "Sharpness I: " + price(helper, Enchantments.SHARPNESS, 1) + " points, Tier " + ProgressionData.of(sharpness).tier());
         chat.assertReceived(helper, "Mending requires Unbreaking III");
         helper.assertValueEqual(PlayerExperience.points(player), before, "points after list");
 

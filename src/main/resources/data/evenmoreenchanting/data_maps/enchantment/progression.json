@@ -1,12 +1,14 @@
 {
   "values": {
     "evenmoreenchanting:ricochet": {
+      "icon": "minecraft:shield",
       "tier": 1,
       "cost": {
         "base": 300
       }
     },
     "evenmoreenchanting:vampirism": {
+      "icon": "minecraft:ghast_tear",
       "tier": 3,
       "cost": {
         "base": 600,
@@ -14,12 +16,14 @@
       }
     },
     "evenmoreenchanting:auto_smelter": {
+      "icon": "minecraft:furnace",
       "tier": 3,
       "cost": {
         "base": 1200
       }
     },
     "evenmoreenchanting:indestructible": {
+      "icon": "minecraft:nether_star",
       "tier": 4,
       "cost": {
         "base": 3000
@@ -32,12 +36,14 @@
       ]
     },
     "minecraft:aqua_affinity": {
+      "icon": "minecraft:turtle_helmet",
       "tier": 1,
       "cost": {
         "base": 200
       }
     },
     "minecraft:bane_of_arthropods": {
+      "icon": "minecraft:spider_eye",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -45,6 +51,7 @@
       }
     },
     "minecraft:blast_protection": {
+      "icon": "minecraft:tnt",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -52,6 +59,7 @@
       }
     },
     "minecraft:breach": {
+      "icon": "minecraft:iron_chestplate",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -59,6 +67,7 @@
       }
     },
     "minecraft:channeling": {
+      "icon": "minecraft:lightning_rod",
       "tier": 2,
       "cost": {
         "base": 400
@@ -71,6 +80,7 @@
       ]
     },
     "minecraft:density": {
+      "icon": "minecraft:anvil",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -78,6 +88,7 @@
       }
     },
     "minecraft:depth_strider": {
+      "icon": "minecraft:prismarine_shard",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -85,6 +96,7 @@
       }
     },
     "minecraft:efficiency": {
+      "icon": "minecraft:golden_pickaxe",
       "tier": 1,
       "cost": {
         "base": 50,
@@ -92,6 +104,7 @@
       }
     },
     "minecraft:feather_falling": {
+      "icon": "minecraft:feather",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -99,6 +112,7 @@
       }
     },
     "minecraft:fire_aspect": {
+      "icon": "minecraft:blaze_powder",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -106,6 +120,7 @@
       }
     },
     "minecraft:fire_protection": {
+      "icon": "minecraft:magma_cream",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -113,6 +128,7 @@
       }
     },
     "minecraft:flame": {
+      "icon": "minecraft:fire_charge",
       "tier": 1,
       "cost": {
         "base": 200
@@ -125,6 +141,7 @@
       ]
     },
     "minecraft:fortune": {
+      "icon": "minecraft:diamond",
       "tier": 2,
       "cost": {
         "base": 200,
@@ -138,6 +155,7 @@
       ]
     },
     "minecraft:frost_walker": {
+      "icon": "minecraft:packed_ice",
       "tier": 2,
       "cost": {
         "base": 200,
@@ -145,6 +163,7 @@
       }
     },
     "minecraft:impaling": {
+      "icon": "minecraft:pufferfish",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -152,6 +171,7 @@
       }
     },
     "minecraft:infinity": {
+      "icon": "minecraft:tipped_arrow",
       "tier": 2,
       "cost": {
         "base": 400
@@ -164,6 +184,7 @@
       ]
     },
     "minecraft:knockback": {
+      "icon": "minecraft:piston",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -171,6 +192,7 @@
       }
     },
     "minecraft:looting": {
+      "icon": "minecraft:chest",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -178,6 +200,7 @@
       }
     },
     "minecraft:loyalty": {
+      "icon": "minecraft:lead",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -185,6 +208,7 @@
       }
     },
     "minecraft:luck_of_the_sea": {
+      "icon": "minecraft:nautilus_shell",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -192,6 +216,7 @@
       }
     },
     "minecraft:lunge": {
+      "icon": "minecraft:rabbit_foot",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -199,6 +224,7 @@
       }
     },
     "minecraft:lure": {
+      "icon": "minecraft:cod",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -206,6 +232,7 @@
       }
     },
     "minecraft:mending": {
+      "icon": "minecraft:experience_bottle",
       "tier": 3,
       "cost": {
         "base": 1000
@@ -218,6 +245,7 @@
       ]
     },
     "minecraft:multishot": {
+      "icon": "minecraft:firework_rocket",
       "tier": 1,
       "cost": {
         "base": 200
@@ -230,6 +258,7 @@
       ]
     },
     "minecraft:piercing": {
+      "icon": "minecraft:spectral_arrow",
       "tier": 1,
       "cost": {
         "base": 50,
@@ -243,6 +272,7 @@
       ]
     },
     "minecraft:power": {
+      "icon": "minecraft:bow",
       "tier": 1,
       "cost": {
         "base": 50,
@@ -250,6 +280,7 @@
       }
     },
     "minecraft:projectile_protection": {
+      "icon": "minecraft:arrow",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -257,6 +288,7 @@
       }
     },
     "minecraft:protection": {
+      "icon": "minecraft:diamond_chestplate",
       "tier": 1,
       "cost": {
         "base": 50,
@@ -264,6 +296,7 @@
       }
     },
     "minecraft:punch": {
+      "icon": "minecraft:slime_ball",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -277,6 +310,7 @@
       ]
     },
     "minecraft:quick_charge": {
+      "icon": "minecraft:crossbow",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -284,6 +318,7 @@
       }
     },
     "minecraft:respiration": {
+      "icon": "minecraft:glass_bottle",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -291,6 +326,7 @@
       }
     },
     "minecraft:riptide": {
+      "icon": "minecraft:heart_of_the_sea",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -298,6 +334,7 @@
       }
     },
     "minecraft:sharpness": {
+      "icon": "minecraft:diamond_sword",
       "tier": 1,
       "cost": {
         "base": 50,
@@ -305,6 +342,7 @@
       }
     },
     "minecraft:silk_touch": {
+      "icon": "minecraft:grass_block",
       "tier": 2,
       "cost": {
         "base": 400
@@ -321,6 +359,7 @@
       ]
     },
     "minecraft:smite": {
+      "icon": "minecraft:zombie_head",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -328,6 +367,7 @@
       }
     },
     "minecraft:soul_speed": {
+      "icon": "minecraft:soul_sand",
       "tier": 2,
       "cost": {
         "base": 400,
@@ -335,6 +375,7 @@
       }
     },
     "minecraft:sweeping_edge": {
+      "icon": "minecraft:iron_sword",
       "tier": 1,
       "cost": {
         "base": 200,
@@ -342,6 +383,7 @@
       }
     },
     "minecraft:swift_sneak": {
+      "icon": "minecraft:sculk",
       "tier": 2,
       "cost": {
         "base": 400,
@@ -349,6 +391,7 @@
       }
     },
     "minecraft:thorns": {
+      "icon": "minecraft:cactus",
       "tier": 1,
       "cost": {
         "base": 400,
@@ -356,6 +399,7 @@
       }
     },
     "minecraft:unbreaking": {
+      "icon": "minecraft:iron_ingot",
       "tier": 1,
       "cost": {
         "base": 100,
@@ -363,6 +407,7 @@
       }
     },
     "minecraft:wind_burst": {
+      "icon": "minecraft:wind_charge",
       "tier": 2,
       "cost": {
         "base": 200,

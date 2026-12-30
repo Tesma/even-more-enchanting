@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.ledger.EnchantmentLedger;
 import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
+import io.github.tesma.evenmoreenchanting.core.table.TierText;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
@@ -79,7 +80,7 @@ final class ModCommands {
             case Refused refused -> refused.message().copy().withStyle(ChatFormatting.DARK_GRAY);
             case Allowed allowed -> {
                 MutableComponent line = Component.translatable(KEY + "list.available",
-                        Enchantment.getFullname(offer.enchantment(), allowed.level()), allowed.points(), offer.tier());
+                        Enchantment.getFullname(offer.enchantment(), allowed.level()), allowed.points(), TierText.name(offer.tier()));
                 allowed.items().forEach(item -> line.append(" + ").append(item.describe()));
                 yield line.withStyle(ChatFormatting.GREEN);
             }
