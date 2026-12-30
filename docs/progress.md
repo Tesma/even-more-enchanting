@@ -1,13 +1,21 @@
 # Progress
 
-**Current phase:** 2, development environment.
+**Current phase:** 3, core infrastructure.
 
-- [x] Java 25 and Git installed
-- [x] Project builds; empty mod loads on the client and on a dedicated server
-- [x] CI workflow written (not run yet: needs the GitHub repository)
-- [x] First commit
-- [ ] IntelliJ IDEA installed and project opened
-- [ ] GitHub repository created, CI green
+- [x] JUnit set up
+- [x] Test that keeps mod loader and client code out of `core`
+- [x] XP conversion between levels and points
+- [ ] Ledger data component
+- [ ] Progression data map
+- [ ] Server and client config
+- [ ] First game test
+
+Phase 2 is complete except for one known issue.
+
+## Known issues
+
+- **GitHub build never starts:** the first run stayed queued without getting a runner, cause unknown. Until it works, `gradlew build` must pass locally before merging into `main`. Fix before accepting outside contributions or releasing.
+- **Do not use `Player#totalExperience` to check what a player can afford:** spending levels does not lower it. Calculate from the current level and progress instead.
 
 ## Verified environment (2026-12-30)
 
@@ -48,3 +56,4 @@ Two adjustments to the original brief:
 
 - **2026-12-30:** Researched the toolchain, wrote the architecture proposal. No code yet.
 - **2026-12-30:** Decisions D1 to D9 accepted. Created the project from the official template. The empty mod loads on client and dedicated server.
+- **2026-12-30:** Mod confirmed in the client by the author; code published on GitHub. Phase 3 started with tests and XP conversion.
