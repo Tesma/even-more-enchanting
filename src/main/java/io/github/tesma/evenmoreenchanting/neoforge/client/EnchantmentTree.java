@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -59,16 +60,27 @@ final class EnchantmentTree extends AbstractWidget {
     private static final double CLICK_TOLERANCE = 4;
     private static final int FLASH_MILLIS = 700;
     private static final int GOLD = 0xFFF0C04A;
-    private static final int TEAL = 0xFF4FE0C8;
+    private static final int BLUE = 0xFF4FD0F0;
+    private static final int GREEN = 0xFF6FDC3C;
     private static final int RED = 0xFFE05050;
 
     private enum State {
-        OWNED, AVAILABLE, LOCKED, BLOCKED;
+        /** At its maximum level. */
+        COMPLETE,
+        /** Has some levels. */
+        OWNED,
+        /** Can be bought, or only the payment is missing. */
+        AVAILABLE,
+        /** Needs something first, such as another enchantment or a better table. */
+        LOCKED,
+        /** Another enchantment on the item rules it out. */
+        RULED_OUT;
 
         private final Identifier sprite = texture("enchanting_table/node_" + name().toLowerCase(Locale.ROOT));
     }
 
     private final Function<Offer, List<Component>> describe;
+    private final Predicate<Offer> isRuledOut;
     private final Consumer<Offer> choose;
     private List<Node> nodes = List.of();
     private RuneCircle circle = new RuneCircle(List.of(), List.of());
@@ -81,9 +93,11 @@ final class EnchantmentTree extends AbstractWidget {
     private @Nullable Node selected;
     private @Nullable Holder<Enchantment> marked;
 
-    EnchantmentTree(int x, int y, int width, int height, Function<Offer, List<Component>> describe, Consumer<Offer> choose) {
+    EnchantmentTree(int x, int y, int width, int height, Function<Offer, List<Component>> describe,
+            Predicate<Offer> isRuledOut, Consumer<Offer> choose) {
         super(x, y, width, height, Component.empty());
         this.describe = describe;
+        this.isRuledOut = isRuledOut;
         this.choose = choose;
     }
 
@@ -156,12 +170,13 @@ final class EnchantmentTree extends AbstractWidget {
         }
         node.level = level;
         if (level > 0) {
-            node.state = State.OWNED;
+            node.state = level >= offer.enchantment().value().getMaxLevel() ? State.COMPLETE : State.OWNED;
+        } else if (isRuledOut.test(offer)) {
+            node.state = State.RULED_OUT;
         } else {
             node.state = switch (offer.result()) {
                 case Allowed allowed -> State.AVAILABLE;
                 case Refused refused -> switch (refused.reason()) {
-                    case CONFLICT, HARD_CONFLICT -> State.BLOCKED;
                     // Only the payment is missing.
                     case NOT_ENOUGH_EXPERIENCE, MISSING_ITEMS -> State.AVAILABLE;
                     default -> State.LOCKED;
@@ -388,7 +403,7 @@ final class EnchantmentTree extends AbstractWidget {
         }
     }
 
-    /** Gold for enchantments the item has, flowing teal for ones within reach, broken grey for the rest. */
+    /** Unbroken for enchantments the item has, flowing for ones within reach, broken for the rest. */
     private void extractLine(GuiGraphicsExtractor graphics, Node node) {
         boolean fromCenter = node.place.isRoot();
         Node parent = fromCenter ? null : nodes.get(node.place.parent());
@@ -400,20 +415,21 @@ final class EnchantmentTree extends AbstractWidget {
 
         extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 6, 0xFF0C0B10);
         switch (node.state) {
-            case OWNED -> {
-                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 4, 0xFF8A6428);
-                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, GOLD);
+            case COMPLETE, OWNED -> {
+                boolean complete = node.state == State.COMPLETE;
+                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 4, complete ? 0xFF35701F : 0xFF8A6428);
+                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, complete ? GREEN : GOLD);
             }
             case AVAILABLE -> {
-                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, 0xFF23695F);
+                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, 0xFF23606F);
                 int flow = (int) (Util.getMillis() / 60 % 12);
                 for (int i = start + flow - 12; i < end; i += 12) {
-                    extractStroke(graphics, fromX, fromY, node.x, node.y, Math.max(i, start), Math.min(i + 5, end), 2, TEAL);
+                    extractStroke(graphics, fromX, fromY, node.x, node.y, Math.max(i, start), Math.min(i + 5, end), 2, BLUE);
                 }
             }
-            case LOCKED, BLOCKED -> {
+            case LOCKED, RULED_OUT -> {
                 for (int i = start; i < end; i += 6) {
-                    extractStroke(graphics, fromX, fromY, node.x, node.y, i, Math.min(i + 3, end), 2, node.state == State.BLOCKED ? 0xFF7A3030 : 0xFF4A4756);
+                    extractStroke(graphics, fromX, fromY, node.x, node.y, i, Math.min(i + 3, end), 2, node.state == State.LOCKED ? 0xFFB03A3A : 0xFF4A4756);
                 }
             }
         }
@@ -452,7 +468,7 @@ final class EnchantmentTree extends AbstractWidget {
         boolean isMarked = node.offer.enchantment().equals(marked);
         if (node.canBeChosen() || isMarked) {
             double pulse = 0.5 + 0.5 * Math.sin(Util.getMillis() / 350.0);
-            extractGlow(graphics, node.x, node.y, GLOW_SIZE, ARGB.color((int) (0x60 + 0x70 * pulse), isMarked ? RED : TEAL));
+            extractGlow(graphics, node.x, node.y, GLOW_SIZE, ARGB.color((int) (0x60 + 0x70 * pulse), isMarked ? RED : BLUE));
         }
         long flash = Util.getMillis() - node.flashStart;
         if (flash < FLASH_MILLIS) {
@@ -468,8 +484,8 @@ final class EnchantmentTree extends AbstractWidget {
         } else {
             graphics.item(node.icon, node.x - 8, node.y - 8);
         }
-        if (node.state == State.LOCKED || node.state == State.BLOCKED) {
-            graphics.fill(node.x - 8, node.y - 8, node.x + 8, node.y + 8, 0xA018171F);
+        if (node.state == State.LOCKED || node.state == State.RULED_OUT) {
+            graphics.fill(node.x - 8, node.y - 8, node.x + 8, node.y + 8, node.state == State.LOCKED ? 0x7018171F : 0xC018171F);
         }
         if (node == selected) {
             graphics.fill(node.x - 8, node.y - 8, node.x + 8, node.y + 8, 0x30FFFFFF);
@@ -500,7 +516,7 @@ final class EnchantmentTree extends AbstractWidget {
         graphics.fill(left, top, left + maxLevel * 5 + 1, top + 6, 0xFF0C0B10);
         for (int i = 0; i < maxLevel; i++) {
             int x = left + 1 + i * 5;
-            graphics.fill(x, top + 1, x + 4, top + 5, i < node.level ? GOLD : 0xFF3A3745);
+            graphics.fill(x, top + 1, x + 4, top + 5, i >= node.level ? 0xFF3A3745 : node.state == State.COMPLETE ? GREEN : GOLD);
         }
     }
 

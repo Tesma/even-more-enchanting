@@ -67,11 +67,17 @@ public record UpgradeRules(
             return refuse(Reason.MISSING_BOOKSHELVES, Enchantment.getFullname(enchantment, newLevel), bookshelves);
         }
 
-        Optional<Refused> problem = treeProblem(item, current, enchantment, table);
+        Optional<Refused> problem = treeProblem(item, enchantment, table);
         if (problem.isPresent()) {
             return problem.get();
         }
-        return new Allowed(newLevel, table.adjustCost(rules.cost().pointsFor(newLevel)), rules.items());
+        return price(enchantment, newLevel, table);
+    }
+
+    /** What a level costs, no matter whether it can be bought. */
+    public Allowed price(Holder<Enchantment> enchantment, int level, TableCapabilities table) {
+        EnchantmentProgression rules = progression.apply(enchantment);
+        return new Allowed(level, table.adjustCost(rules.cost().pointsFor(level)), rules.items());
     }
 
     /** Checks whether an item could receive an enchantment from another item. The price is up to the caller. */
@@ -92,7 +98,7 @@ public record UpgradeRules(
         if (level > table.maxLevel()) {
             return refuse(Reason.TABLE_LEVEL, name);
         }
-        Optional<Refused> treeProblem = treeProblem(item, current, enchantment, table);
+        Optional<Refused> treeProblem = treeProblem(item, enchantment, table);
         return treeProblem.isPresent() ? treeProblem.get() : new Allowed(level, 0);
     }
 
@@ -110,8 +116,7 @@ public record UpgradeRules(
         return Optional.empty();
     }
 
-    private Optional<Refused> treeProblem(ItemStack item, ItemEnchantments current, Holder<Enchantment> enchantment,
-            TableCapabilities table) {
+    private Optional<Refused> treeProblem(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
         Component name = enchantment.value().description();
         for (Requirement requirement : requirements(item, enchantment)) {
             if (!requirement.met()) {
@@ -119,7 +124,13 @@ public record UpgradeRules(
                         Enchantment.getFullname(requirement.enchantment(), requirement.level())));
             }
         }
-        for (Holder<Enchantment> other : current.keySet()) {
+        return conflictProblem(item, enchantment, table);
+    }
+
+    /** Whether another enchantment on the item rules this one out. Checked on its own, because no other upgrade can fix it. */
+    public Optional<Refused> conflictProblem(ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
+        Component name = enchantment.value().description();
+        for (Holder<Enchantment> other : EnchantmentHelper.getEnchantmentsForCrafting(item).keySet()) {
             if (other.equals(enchantment)) {
                 continue;
             }

@@ -3,12 +3,12 @@ package io.github.tesma.evenmoreenchanting.neoforge.client;
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import io.github.tesma.evenmoreenchanting.core.table.Bookshelves;
 import io.github.tesma.evenmoreenchanting.core.tree.TreeNode;
-import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.EnchantmentAction;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
 import io.github.tesma.evenmoreenchanting.neoforge.EnchantmentUpgrader;
+import io.github.tesma.evenmoreenchanting.neoforge.Payment;
 import io.github.tesma.evenmoreenchanting.neoforge.table.TieredEnchantingMenu;
 import java.util.EnumMap;
 import java.util.List;
@@ -20,10 +20,10 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -75,7 +75,7 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
             actionButtons.put(choice, addRenderableWidget(createActionButton(choice)));
         }
         updateActionButtons();
-        tree = addRenderableWidget(new EnchantmentTree(leftPos + TREE_X, topPos + TREE_Y, TREE_WIDTH, TREE_HEIGHT, this::describe, this::choose));
+        tree = addRenderableWidget(new EnchantmentTree(leftPos + TREE_X, topPos + TREE_Y, TREE_WIDTH, TREE_HEIGHT, this::describe, this::isRuledOut, this::choose));
         updateTree();
     }
 
@@ -137,21 +137,11 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
     }
 
     private List<Component> describe(Offer offer) {
-        List<Holder<Enchantment>> shown = menu.offers(action).stream().map(Offer::enchantment).toList();
-        Component price = offer.enchantment().equals(confirming)
-                ? Component.translatable(KEY + "confirm")
-                : offer.result() instanceof Allowed allowed ? price(allowed) : Component.empty();
-        return EnchantmentTooltip.lines(offer, menu.item(), shown, rules(), price);
+        return EnchantmentTooltip.lines(menu, action, offer, rules(), Payment.budget(minecraft.player), offer.enchantment().equals(confirming));
     }
 
-    private Component price(Allowed allowed) {
-        MutableComponent text = Component.translatable(KEY + switch (action) {
-            case UPGRADE -> "price";
-            case RECOVER -> "recover";
-            case TRANSFER -> "transfer";
-        }, allowed.points());
-        allowed.items().forEach(item -> text.append(" + ").append(item.describe()));
-        return text;
+    private boolean isRuledOut(Offer offer) {
+        return rules().conflictProblem(menu.item(), offer.enchantment(), menu.capabilities()).isPresent();
     }
 
     private void choose(Offer offer) {
@@ -188,6 +178,8 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
             extractHint(graphics, Component.translatable(KEY + (menu.item().isEmpty() ? "insert_item" : "no_enchantments")));
         }
 
+        extractSlotHint(graphics);
+
         long points = PlayerExperience.points(minecraft.player);
         extractTablet(graphics, EXPERIENCE_X, new ItemStack(Items.EXPERIENCE_BOTTLE), Component.translatable(KEY + "experience"),
                 shortNumber(points), minecraft.player.experienceProgress, 0xFF8BE04A,
@@ -199,6 +191,15 @@ final class TieredEnchantingScreen extends AbstractContainerScreen<TieredEnchant
         extractTablet(graphics, BOOKSHELVES_X, new ItemStack(Items.BOOKSHELF), Component.translatable(KEY + "bookshelves"),
                 needed == 0 ? "-" : power + "/" + needed, needed == 0 ? 1 : (float) power / needed, accentColor(),
                 Component.translatable(KEY + (needed == 0 ? "bookshelves.not_needed" : "bookshelves.tooltip"), power, needed));
+    }
+
+    /** Explains the empty slots, whose icons alone may not be clear. */
+    private void extractSlotHint(GuiGraphicsExtractor graphics) {
+        for (Slot slot : List.of(menu.itemSlot(), menu.targetSlot())) {
+            if (slot.isActive() && !slot.hasItem() && isHovering(slot.x, slot.y, 16, 16, graphics.mouseX(), graphics.mouseY())) {
+                graphics.setTooltipForNextFrame(font, font.split(slot.getNarrationName(), 170), graphics.mouseX(), graphics.mouseY());
+            }
+        }
     }
 
     private void extractHint(GuiGraphicsExtractor graphics, Component text) {

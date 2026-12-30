@@ -11,10 +11,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** Pays with a player's experience and items. Players in creative mode do not pay. */
-final class Payment {
+public final class Payment {
     private Payment() {}
 
-    static Budget budget(Player player) {
+    public static Budget budget(Player player) {
         return player.hasInfiniteMaterials()
                 ? Budget.UNLIMITED
                 : new Budget(PlayerExperience.points(player), player.getInventory()::countItem);
@@ -22,7 +22,11 @@ final class Payment {
 
     /** The price this player really pays. */
     static ActionResult priceFor(Player player, ActionResult result) {
-        return player.hasInfiniteMaterials() && result instanceof Allowed allowed ? new Allowed(allowed.level(), 0) : result;
+        return result instanceof Allowed allowed ? priceFor(player, allowed) : result;
+    }
+
+    static Allowed priceFor(Player player, Allowed price) {
+        return player.hasInfiniteMaterials() ? new Allowed(price.level(), 0) : price;
     }
 
     /** The caller must have checked the price against {@link #budget}. */

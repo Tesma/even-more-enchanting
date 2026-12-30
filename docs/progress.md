@@ -4,7 +4,8 @@
 
 - [x] Upgrades are shown as a rune circle that can be dragged and zoomed, with lines for owned, within reach and locked
 - [x] Stone and rune artwork, square buttons, tablets for XP and bookshelves
-- [x] Tooltips in the table: description, level, price, requirements and conflicts
+- [x] Empty slots show what belongs in them
+- [x] Tooltips in the table, in sections: description, level, price, requirements and conflicts
 - [x] Every vanilla enchantment and all of ours have a description
 - [x] Descriptions on items, with Shift by default
 - [x] Screen checked in the real client with screenshots

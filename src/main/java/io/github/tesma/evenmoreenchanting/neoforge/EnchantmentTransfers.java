@@ -5,6 +5,7 @@ import io.github.tesma.evenmoreenchanting.core.table.TableCapabilities;
 import io.github.tesma.evenmoreenchanting.core.transfer.TransferRules;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
+import io.github.tesma.evenmoreenchanting.core.upgrade.Budget;
 import io.github.tesma.evenmoreenchanting.core.xp.PlayerExperience;
 import io.github.tesma.evenmoreenchanting.neoforge.config.ProgressionConfig;
 import net.minecraft.core.Holder;
@@ -40,8 +41,17 @@ public final class EnchantmentTransfers {
     }
 
     public static ActionResult checkTransfer(Player player, ItemStack source, ItemStack target, Holder<Enchantment> enchantment, TableCapabilities table) {
+        return checkTransfer(player, source, target, enchantment, table, Payment.budget(player));
+    }
+
+    /** Checks everything except whether the player can pay, so an allowed result is the price. */
+    public static ActionResult checkTransferIgnoringCost(Player player, ItemStack source, ItemStack target, Holder<Enchantment> enchantment, TableCapabilities table) {
+        return checkTransfer(player, source, target, enchantment, table, Budget.UNLIMITED);
+    }
+
+    private static ActionResult checkTransfer(Player player, ItemStack source, ItemStack target, Holder<Enchantment> enchantment, TableCapabilities table, Budget budget) {
         return Payment.priceFor(player, rules(player.registryAccess())
-                .checkTransfer(source, EnchantedItems.ledger(source), target, enchantment, table, Payment.budget(player)));
+                .checkTransfer(source, EnchantedItems.ledger(source), target, enchantment, table, budget));
     }
 
     /** Moves the enchantment and its payments. The fee is not recorded, so it can never be refunded. */

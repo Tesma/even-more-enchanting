@@ -49,7 +49,6 @@
   "gui.evenmoreenchanting.action.recover": "Remove and recover XP",
   "gui.evenmoreenchanting.action.transfer": "Move to another item",
   "gui.evenmoreenchanting.recover": "Returns %s XP",
-  "gui.evenmoreenchanting.transfer": "Move for %s XP",
   "gui.evenmoreenchanting.confirm": "Click again to remove it",
   "gui.evenmoreenchanting.no_enchantments": "This item has no enchantments",
   "enchantment.evenmoreenchanting.ricochet": "Ricochet",
@@ -110,8 +109,7 @@
   "enchantment.minecraft.wind_burst.desc": "A smash attack throws you back up into the air.",
   "tooltip.evenmoreenchanting.hold_shift": "Hold Shift for descriptions",
   "evenmoreenchanting.configuration.item_descriptions": "Descriptions on items",
-  "gui.evenmoreenchanting.level": "Level %s of %s",
-  "gui.evenmoreenchanting.tier_in_brackets": "(tier %s)",
+  "gui.evenmoreenchanting.level": "Level",
   "gui.evenmoreenchanting.requires": "Requires:",
   "gui.evenmoreenchanting.requirement_met": "✔ %s",
   "gui.evenmoreenchanting.requirement_missing": "✘ %s",
@@ -119,5 +117,12 @@
   "gui.evenmoreenchanting.hard_conflicts": "Can never be combined with: %s",
   "gui.evenmoreenchanting.experience.tooltip": "You have %s XP points (level %s). Enchantments are paid in points.",
   "gui.evenmoreenchanting.bookshelves.tooltip": "%s of %s bookshelves around the table. Higher levels need more of them.",
-  "gui.evenmoreenchanting.bookshelves.not_needed": "This table needs no bookshelves."
+  "gui.evenmoreenchanting.bookshelves.not_needed": "This table needs no bookshelves.",
+  "gui.evenmoreenchanting.tier": "Tier %s",
+  "gui.evenmoreenchanting.cost": "Cost:",
+  "gui.evenmoreenchanting.items": "Items:",
+  "gui.evenmoreenchanting.not_enough": "%s (you have %s)",
+  "gui.evenmoreenchanting.complete": "Fully upgraded",
+  "gui.evenmoreenchanting.slot.item": "Place the item to enchant here",
+  "gui.evenmoreenchanting.slot.target": "Place the item that receives the enchantment here"
 }

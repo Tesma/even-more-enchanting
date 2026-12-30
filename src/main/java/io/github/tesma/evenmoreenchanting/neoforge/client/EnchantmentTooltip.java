@@ -3,70 +3,171 @@ package io.github.tesma.evenmoreenchanting.neoforge.client;
 import static io.github.tesma.evenmoreenchanting.neoforge.client.TieredEnchantingScreen.KEY;
 
 import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentDescriptions;
+import io.github.tesma.evenmoreenchanting.core.progression.ItemCost;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Refused;
+import io.github.tesma.evenmoreenchanting.core.upgrade.Budget;
+import io.github.tesma.evenmoreenchanting.core.upgrade.EnchantmentAction;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Requirement;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
+import io.github.tesma.evenmoreenchanting.neoforge.table.TieredEnchantingMenu;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-/** Everything about one enchantment in the table: what it does, how far it is, and what it needs. */
+/** Everything about one enchantment in the table, in sections with an empty line between them. */
 final class EnchantmentTooltip {
-    private EnchantmentTooltip() {}
+    /** With more levels than this, only numbers are shown. */
+    private static final int MAX_BLOCKS = 10;
 
-    /**
-     * @param shown  the enchantments in the list; only these are named as conflicts, because others do not fit the item
-     * @param detail the price, or why it cannot be bought
-     */
-    static List<Component> lines(Offer offer, ItemStack item, List<Holder<Enchantment>> shown, UpgradeRules rules, Component detail) {
-        Holder<Enchantment> enchantment = offer.enchantment();
-        List<Component> lines = new ArrayList<>();
-        lines.add(enchantment.value().description().copy().withStyle(ChatFormatting.WHITE));
-        EnchantmentDescriptions.of(enchantment).ifPresent(text -> lines.add(text.copy().withStyle(ChatFormatting.GRAY)));
+    private final TieredEnchantingMenu menu;
+    private final EnchantmentAction action;
+    private final Offer offer;
+    private final Holder<Enchantment> enchantment;
+    private final UpgradeRules rules;
+    private final List<Component> lines = new ArrayList<>();
 
-        int level = EnchantmentHelper.getEnchantmentsForCrafting(item).getLevel(enchantment);
-        lines.add(Component.translatable(KEY + "level", level, enchantment.value().getMaxLevel())
-                .append(CommonComponents.SPACE).append(Component.translatable(KEY + "tier_in_brackets", offer.tier()))
-                .withStyle(ChatFormatting.GRAY));
-        switch (offer.result()) {
-            case Allowed allowed -> lines.add(detail.copy().withStyle(ChatFormatting.GREEN));
-            // The list of requirements below already says it.
-            case Refused refused when refused.reason() == Reason.MISSING_PREREQUISITE -> {}
-            case Refused refused -> lines.add(refused.message().copy().withStyle(ChatFormatting.RED));
-        }
-
-        List<Requirement> requirements = rules.requirements(item, enchantment);
-        if (!requirements.isEmpty()) {
-            lines.add(Component.translatable(KEY + "requires").withStyle(ChatFormatting.GRAY));
-            for (Requirement requirement : requirements) {
-                // The plain text, because the full name brings its own colour.
-                String name = Enchantment.getFullname(requirement.enchantment(), requirement.level()).getString();
-                lines.add(Component.translatable(KEY + (requirement.met() ? "requirement_met" : "requirement_missing"), name)
-                        .withStyle(requirement.met() ? ChatFormatting.GREEN : ChatFormatting.RED));
-            }
-        }
-        Predicate<Holder<Enchantment>> hard = other -> rules.isHardConflict(enchantment, other);
-        addNames(lines, "hard_conflicts", shown.stream().filter(other -> !other.equals(enchantment)).filter(hard).toList());
-        addNames(lines, "conflicts", shown.stream().filter(other -> !other.equals(enchantment)).filter(hard.negate())
-                .filter(other -> !Enchantment.areCompatible(enchantment, other)).toList());
-        return lines;
+    private EnchantmentTooltip(TieredEnchantingMenu menu, EnchantmentAction action, Offer offer, UpgradeRules rules) {
+        this.menu = menu;
+        this.action = action;
+        this.offer = offer;
+        this.enchantment = offer.enchantment();
+        this.rules = rules;
     }
 
-    private static void addNames(List<Component> lines, String key, List<Holder<Enchantment>> enchantments) {
+    /** @param confirming whether the next click removes the enchantment */
+    static List<Component> lines(TieredEnchantingMenu menu, EnchantmentAction action, Offer offer, UpgradeRules rules, Budget budget, boolean confirming) {
+        EnchantmentTooltip tooltip = new EnchantmentTooltip(menu, action, offer, rules);
+        tooltip.addName();
+        tooltip.addLevel();
+        menu.price(action, offer.enchantment()).ifPresent(price -> tooltip.addPrice(price, budget));
+        if (action == EnchantmentAction.UPGRADE) {
+            tooltip.addRequirements();
+        }
+        tooltip.addProblem();
+        if (confirming) {
+            tooltip.addSection(Component.translatable(KEY + "confirm").withStyle(ChatFormatting.RED));
+        }
+        tooltip.addConflicts();
+        return tooltip.lines;
+    }
+
+    private void addSection(Component firstLine) {
+        lines.add(CommonComponents.EMPTY);
+        lines.add(firstLine);
+    }
+
+    private static Component heading(String key) {
+        return Component.translatable(KEY + key).withStyle(ChatFormatting.GRAY);
+    }
+
+    private static Component checked(boolean met, Object text) {
+        return Component.translatable(KEY + (met ? "requirement_met" : "requirement_missing"), text)
+                .withStyle(met ? ChatFormatting.GREEN : ChatFormatting.RED);
+    }
+
+    private void addName() {
+        lines.add(enchantment.value().description().copy().withStyle(ChatFormatting.WHITE));
+        EnchantmentDescriptions.of(enchantment).ifPresent(text -> lines.add(text.copy().withStyle(ChatFormatting.GRAY)));
+    }
+
+    private void addLevel() {
+        int level = EnchantmentHelper.getEnchantmentsForCrafting(menu.item()).getLevel(enchantment);
+        int maxLevel = enchantment.value().getMaxLevel();
+        ChatFormatting color = level >= maxLevel ? ChatFormatting.GREEN : ChatFormatting.GOLD;
+        MutableComponent line = Component.translatable(KEY + "level").withStyle(ChatFormatting.AQUA);
+        if (maxLevel <= MAX_BLOCKS) {
+            line.append(CommonComponents.SPACE)
+                    .append(Component.literal("\u25A0".repeat(Math.min(level, maxLevel))).withStyle(color))
+                    .append(Component.literal("\u25A0".repeat(Math.max(maxLevel - level, 0))).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        line.append(CommonComponents.SPACE).append(Component.literal(level + "/" + maxLevel));
+        addSection(line);
+        lines.add(Component.translatable(KEY + "tier", offer.tier()).withStyle(ChatFormatting.DARK_AQUA));
+    }
+
+    /** Shown even if the player cannot pay, so they know what to collect. */
+    private void addPrice(Allowed price, Budget budget) {
+        if (action == EnchantmentAction.RECOVER) {
+            addSection(Component.translatable(KEY + "recover", price.points()).withStyle(ChatFormatting.GREEN));
+            return;
+        }
+        addSection(heading("cost"));
+        addPayment(Component.translatable(KEY + "price", price.points()), price.points(), budget.points());
+        if (!price.items().isEmpty()) {
+            addSection(heading("items"));
+            for (ItemCost item : price.items()) {
+                addPayment(item.describe(), item.count(), budget.items().applyAsInt(item.item()));
+            }
+        }
+    }
+
+    private void addPayment(Component payment, long needed, long owned) {
+        lines.add(checked(owned >= needed, owned >= needed ? payment : Component.translatable(KEY + "not_enough", payment, owned)));
+    }
+
+    private void addRequirements() {
+        List<Requirement> requirements = rules.requirements(menu.item(), enchantment);
+        if (!requirements.isEmpty()) {
+            addSection(heading("requires"));
+            for (Requirement requirement : requirements) {
+                // The plain text, because the full name brings its own colour.
+                lines.add(checked(requirement.met(), Enchantment.getFullname(requirement.enchantment(), requirement.level()).getString()));
+            }
+        }
+    }
+
+    private Optional<Refused> conflict() {
+        return action == EnchantmentAction.UPGRADE
+                ? rules.conflictProblem(menu.item(), enchantment, menu.capabilities())
+                : Optional.empty();
+    }
+
+    /** Why it cannot be chosen, unless a section above already says so. */
+    private void addProblem() {
+        Optional<Refused> conflict = conflict();
+        if (conflict.isPresent()) {
+            addSection(conflict.get().message().copy().withStyle(ChatFormatting.RED));
+        } else if (offer.result() instanceof Refused refused) {
+            // When moving, the other item is the one that misses it, and no section says so.
+            if (refused.reason() == Reason.MISSING_PREREQUISITE && action == EnchantmentAction.UPGRADE) {
+                return;
+            }
+            switch (refused.reason()) {
+                case NOT_ENOUGH_EXPERIENCE, MISSING_ITEMS -> {}
+                case MAX_LEVEL -> addSection(Component.translatable(KEY + "complete").withStyle(ChatFormatting.GREEN));
+                default -> addSection(refused.message().copy().withStyle(ChatFormatting.RED));
+            }
+        }
+    }
+
+    /** Only names enchantments in the tree, because others do not fit the item. One that is already in the way was named above. */
+    private void addConflicts() {
+        boolean isRuledOut = conflict().isPresent();
+        List<Holder<Enchantment>> others = menu.offers(action).stream().map(Offer::enchantment)
+                .filter(other -> !other.equals(enchantment))
+                .filter(other -> !isRuledOut || EnchantmentHelper.getEnchantmentsForCrafting(menu.item()).getLevel(other) == 0)
+                .toList();
+        Predicate<Holder<Enchantment>> hard = other -> rules.isHardConflict(enchantment, other);
+        addNames("hard_conflicts", others.stream().filter(hard).toList());
+        addNames("conflicts", others.stream().filter(hard.negate()).filter(other -> !Enchantment.areCompatible(enchantment, other)).toList());
+    }
+
+    private void addNames(String key, List<Holder<Enchantment>> enchantments) {
         if (!enchantments.isEmpty()) {
             Component names = ComponentUtils.formatList(enchantments, Component.literal(", "), other -> other.value().description());
-            lines.add(Component.translatable(KEY + key, names).withStyle(ChatFormatting.GOLD));
+            addSection(Component.translatable(KEY + key, names).withStyle(ChatFormatting.GOLD));
         }
     }
 }
