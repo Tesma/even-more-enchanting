@@ -52,6 +52,10 @@ Files: [`enchantment/`](../src/main/resources/data/evenmoreenchanting/enchantmen
 |---|---|
 | Vampirism | `life_steal`: `base` for level I and `per_level_above_first`. 0.05 means 5% of the damage |
 | Ricochet | `returned_melee_damage`, 0.25 means 25%; `returns_projectiles` |
+| Blade Knowledge | `factor`: 1.25 means 25% more experience at level I, plus 0.25 per further level |
+| Handling | `amount`: 0.15 means 15% more attack speed per level |
+| Dolphinism | `amount`: 0.4 means 40% more swim speed per level |
+| Night Vision | `worn_effect`: the effect the wearer gets, for example `minecraft:night_vision` |
 | All | `max_level`, and `supported_items` for which items accept it |
 
 ## Tables, recovery and transfer

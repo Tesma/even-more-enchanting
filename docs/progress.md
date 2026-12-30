@@ -1,15 +1,10 @@
 # Progress
 
-**Current phase:** 8, the interface. Built, waiting for the author to try it.
+**Current phase:** more enchantments, requested by the author after Phase 8. Built, waiting for the author to try them.
 
-- [x] Upgrades are shown as a rune circle that can be dragged and zoomed, with lines for owned, within reach and locked
-- [x] Stone and rune artwork, square buttons, tablets for XP and bookshelves
-- [x] Empty slots show what belongs in them
-- [x] Tooltips in the table, in sections: description, level, price, requirements and conflicts
-- [x] Every vanilla enchantment and all of ours have a description
-- [x] Descriptions on items, with Shift by default
-- [x] Screen checked in the real client with screenshots
-- [x] Tried in the game by the author
+- [x] Blade Knowledge, Handling, Night Vision, Aqua Infinity, Wings and Dolphinism (D29)
+- [x] A game test for each; Wings and Night Vision also checked in the real client
+- [ ] Tried in the game by the author
 
 Not tested yet: the mod together with Enchantment Descriptions, real fights between two players with Ricochet, and a separate client receiving the config and data map from a dedicated server.
 
@@ -69,3 +64,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Phase 5 tried by the author and merged. Phase 6: recovery, transfer and exploit tests.
 - **2026-12-30:** Phase 6 tried by the author and merged. Phase 7: hard conflicts, item costs and four new enchantments.
 - **2026-12-30:** Phase 7 tried by the author, trident problem fixed, merged. Phase 8: tree, tooltips and descriptions. The author wanted a real tree instead of an indented list, so the screen was rebuilt as a rune circle.
+- **2026-12-30:** Phase 8 tried by the author, tier colours and slot rules added, merged. Six more enchantments. Fixed tests that failed at random because they did not wait for their chunks.

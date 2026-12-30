@@ -3,9 +3,11 @@ package io.github.tesma.evenmoreenchanting.neoforge.effect;
 import com.mojang.serialization.Codec;
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
 import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +29,11 @@ public final class ModEnchantmentEffects {
     /** Smelts what mined blocks drop. */
     public static final Supplier<DataComponentType<Unit>> AUTO_SMELT = register("auto_smelt", Unit.CODEC);
 
+    /** Gives players this effect for as long as they wear the item. */
+    public static final Supplier<DataComponentType<Holder<MobEffect>>> WORN_EFFECT = register("worn_effect", MobEffect.CODEC);
+    /** The wearer cannot drown in water. */
+    public static final Supplier<DataComponentType<Unit>> WATER_BREATHING = register("water_breathing", Unit.CODEC);
+
     private ModEnchantmentEffects() {}
 
     private static <T> Supplier<DataComponentType<T>> register(String name, Codec<T> codec) {
@@ -40,5 +47,8 @@ public final class ModEnchantmentEffects {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LifeStealHandler::beforeDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LifeStealHandler::afterDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AutoSmeltHandler::onDrops);
+        NeoForge.EVENT_BUS.addListener(WornEffectHandler::onTick);
+        NeoForge.EVENT_BUS.addListener(WornEffectHandler::onEquipmentChange);
+        NeoForge.EVENT_BUS.addListener(WaterBreathingHandler::onBreathe);
     }
 }
