@@ -1,10 +1,10 @@
 # Progress
 
-**Current phase:** more enchantments, requested by the author after Phase 8. Built, waiting for the author to try them.
+**Current phase:** more enchantments, requested by the author after Phase 8. Accepted by the author and merged.
 
 - [x] Blade Knowledge, Handling, Night Vision, Aqua Infinity, Wings and Dolphinism (D29)
 - [x] A game test for each; Wings and Night Vision also checked in the real client
-- [ ] Tried in the game by the author
+- [x] Accepted by the author
 
 Not tested yet: the mod together with Enchantment Descriptions, real fights between two players with Ricochet, and a separate client receiving the config and data map from a dedicated server.
 

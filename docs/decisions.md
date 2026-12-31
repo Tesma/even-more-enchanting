@@ -120,7 +120,7 @@ Replaces the indented list, at the author's request (2026-12-30). The item is in
 The tables always explain enchantments. On items, holding Shift shows the descriptions, because long tooltips get in the way. Each player can choose always, with Shift, or never in the client config.
 If the mod Enchantment Descriptions (`enchdesc`) is installed, our text on items turns itself off (D4). This has not been tested with that mod.
 
-### D29. Six more enchantments: Requested by the author, balance and three readings provisional
+### D29. Six more enchantments: Accepted by the author, balance provisional
 | Enchantment | Items | Levels | Tier | XP | Also needs |
 |---|---|---|---|---|---|
 | Blade Knowledge | Swords | 3 | 3 | 500/1000/1500 | |
@@ -130,7 +130,7 @@ If the mod Enchantment Descriptions (`enchdesc`) is installed, our text on items
 | Wings | Chestplates | 1 | 4 | 4000 | 1 Elytra, used up |
 | Dolphinism | Boots | 2 | 3 | 400/800 | |
 
-- **Readings of the request, to be confirmed:** Handling shortens the wait between attacks ("reduces the attack speed" would otherwise be a drawback). The Elytra for Wings is a price, like the Nether Star. Respiration is needed at level III.
+- **How the request was read, accepted by the author:** Handling shortens the wait between attacks ("reduces the attack speed" would otherwise be a drawback). The Elytra for Wings is a price, like the Nether Star. Respiration is needed at level III.
 - Night Vision renews a hidden effect, so it survives milk, does not flicker, and disappears with the helmet. Potions are left alone.
 - Wings also prevent fall damage while worn, as NeoForge's flight attribute does.
 - Wings and Dolphinism use attributes of NeoForge in their files. A Fabric version would need a replacement.
