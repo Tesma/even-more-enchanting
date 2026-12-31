@@ -16,6 +16,7 @@ Tested on 2026-12-30 with both on one computer. The server had other prices than
 | Invalid or forbidden enchantments sent by the client | Refused, nothing changed |
 | Wings with `allow-flight=false` | Flies without being kicked, and stops when taken off |
 | Night Vision | Starts and ends with the helmet |
+| Cleansing Altar | Removes a curse from worn armour and takes the price once |
 
 Not tested: several people at once, and a slow connection.
 
@@ -49,6 +50,8 @@ Tested on 2026-12-30 in single player, all installed at the same time. No proble
 The in-game tests also pass with all of them except Curios. With Curios, 7 tests stop because it sends data to the simulated players of the tests, who have no real connection. The same features work with a real player.
 
 With Enchantment Descriptions installed, vanilla enchantments still show our wording, because both mods use the same names for these texts.
+
+Checked again with the finished file of 0.1.0-beta: buying, moving an enchantment and the Cleansing Altar work with all of them installed.
 
 Not tested: these mods on a dedicated server, and long play sessions.
 
