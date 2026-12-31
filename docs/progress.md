@@ -1,10 +1,10 @@
 # Progress
 
-**Current phase:** curse removal, requested by the author. Built, waiting for the author to try it.
+**Current phase:** curse removal, requested by the author. Accepted by the author and merged.
 
 - [x] Cleansing Altar with its screen, prices and recipe (D30)
 - [x] Game tests, and tried in the real client
-- [ ] Tried in the game by the author
+- [x] Accepted by the author
 
 Phase 9, compatibility, is done. Results are in [compatibility.md](compatibility.md).
 
