@@ -1,0 +1,31 @@
+{
+  "values": {
+    "#minecraft:curse": {
+      "cost": 2000,
+      "items": [
+        {
+          "item": "minecraft:totem_of_undying",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:binding_curse": {
+      "cost": 2000,
+      "items": [
+        {
+          "item": "minecraft:totem_of_undying",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:vanishing_curse": {
+      "cost": 2000,
+      "items": [
+        {
+          "item": "minecraft:totem_of_undying",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

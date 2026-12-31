@@ -24,6 +24,13 @@ public final class EnchantedItems {
         });
     }
 
+    /** Removes an enchantment and what was paid for it. */
+    public static void remove(ItemStack item, Holder<Enchantment> enchantment) {
+        EnchantmentLedger remaining = ledger(item).without(enchantment.unwrapKey().orElseThrow());
+        setLevel(item, enchantment, 0);
+        setLedger(item, remaining);
+    }
+
     /** Items without payments get no ledger at all, so they still stack and compare like any other item. */
     static void setLedger(ItemStack item, EnchantmentLedger ledger) {
         if (ledger.payments().isEmpty()) {

@@ -1,9 +1,7 @@
 package io.github.tesma.evenmoreenchanting.neoforge.client;
 
-import static io.github.tesma.evenmoreenchanting.neoforge.client.TieredEnchantingScreen.KEY;
+import static io.github.tesma.evenmoreenchanting.neoforge.client.RuneScreen.KEY;
 
-import io.github.tesma.evenmoreenchanting.core.progression.EnchantmentDescriptions;
-import io.github.tesma.evenmoreenchanting.core.progression.ItemCost;
 import io.github.tesma.evenmoreenchanting.core.table.TierText;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Allowed;
 import io.github.tesma.evenmoreenchanting.core.upgrade.ActionResult.Reason;
@@ -14,7 +12,6 @@ import io.github.tesma.evenmoreenchanting.core.upgrade.Offer;
 import io.github.tesma.evenmoreenchanting.core.upgrade.Requirement;
 import io.github.tesma.evenmoreenchanting.core.upgrade.UpgradeRules;
 import io.github.tesma.evenmoreenchanting.neoforge.table.TieredEnchantingMenu;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -27,8 +24,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-/** Everything about one enchantment in the table, in sections with an empty line between them. */
-final class EnchantmentTooltip {
+/** Everything about one enchantment in the table. */
+final class EnchantmentTooltip extends TooltipSections {
     /** With more levels than this, only numbers are shown. */
     private static final int MAX_BLOCKS = 10;
 
@@ -39,7 +36,6 @@ final class EnchantmentTooltip {
     private final Offer offer;
     private final Holder<Enchantment> enchantment;
     private final UpgradeRules rules;
-    private final List<Component> lines = new ArrayList<>();
 
     private EnchantmentTooltip(TieredEnchantingMenu menu, EnchantmentAction action, Offer offer, UpgradeRules rules) {
         this.menu = menu;
@@ -52,7 +48,7 @@ final class EnchantmentTooltip {
     /** @param confirming whether the next click removes the enchantment */
     static List<Component> lines(TieredEnchantingMenu menu, EnchantmentAction action, Offer offer, UpgradeRules rules, Budget budget, boolean confirming) {
         EnchantmentTooltip tooltip = new EnchantmentTooltip(menu, action, offer, rules);
-        tooltip.addName();
+        tooltip.addName(offer.enchantment());
         tooltip.addLevel();
         menu.price(action, offer.enchantment()).ifPresent(price -> tooltip.addPrice(price, budget));
         if (action == EnchantmentAction.UPGRADE) {
@@ -60,29 +56,10 @@ final class EnchantmentTooltip {
         }
         tooltip.addProblem();
         if (confirming) {
-            tooltip.addSection(Component.translatable(KEY + "confirm").withStyle(ChatFormatting.RED));
+            tooltip.addConfirmation();
         }
         tooltip.addConflicts();
-        return tooltip.lines;
-    }
-
-    private void addSection(Component firstLine) {
-        lines.add(CommonComponents.EMPTY);
-        lines.add(firstLine);
-    }
-
-    private static Component heading(String key) {
-        return Component.translatable(KEY + key).withStyle(ChatFormatting.GRAY);
-    }
-
-    private static Component checked(boolean met, Object text) {
-        return Component.translatable(KEY + (met ? "requirement_met" : "requirement_missing"), text)
-                .withStyle(met ? ChatFormatting.GREEN : ChatFormatting.RED);
-    }
-
-    private void addName() {
-        lines.add(enchantment.value().description().copy().withStyle(ChatFormatting.WHITE));
-        EnchantmentDescriptions.of(enchantment).ifPresent(text -> lines.add(text.copy().withStyle(ChatFormatting.GRAY)));
+        return tooltip.lines();
     }
 
     private void addLevel() {
@@ -100,24 +77,12 @@ final class EnchantmentTooltip {
         lines.add(TierText.name(offer.tier()));
     }
 
-    /** Shown even if the player cannot pay, so they know what to collect. */
     private void addPrice(Allowed price, Budget budget) {
         if (action == EnchantmentAction.RECOVER) {
             addSection(Component.translatable(KEY + "recover", price.points()).withStyle(ChatFormatting.GREEN));
             return;
         }
-        addSection(heading("cost"));
-        addPayment(Component.translatable(KEY + "price", price.points()), price.points(), budget.points());
-        if (!price.items().isEmpty()) {
-            addSection(heading("items"));
-            for (ItemCost item : price.items()) {
-                addPayment(item.describe(), item.count(), budget.items().applyAsInt(item.item()));
-            }
-        }
-    }
-
-    private void addPayment(Component payment, long needed, long owned) {
-        lines.add(checked(owned >= needed, owned >= needed ? payment : Component.translatable(KEY + "not_enough", payment, owned)));
+        addCost(price, budget);
     }
 
     private void addRequirements() {

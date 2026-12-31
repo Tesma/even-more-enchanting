@@ -1,6 +1,12 @@
 # Progress
 
-**Current phase:** 9, compatibility. Done and merged. Results are in [compatibility.md](compatibility.md).
+**Current phase:** curse removal, requested by the author. Accepted by the author and merged.
+
+- [x] Cleansing Altar with its screen, prices and recipe (D30)
+- [x] Game tests, and tried in the real client
+- [x] Accepted by the author
+
+Phase 9, compatibility, is done. Results are in [compatibility.md](compatibility.md).
 
 - [x] Dedicated server with a separate client
 - [x] Ricochet between two players (game test)
@@ -50,10 +56,6 @@ Two adjustments to the original brief:
 - The upgrade logic gets a debug command in Phase 4, so it can be tested before any block or screen exists.
 - New enchantments start with Indestructible, which may need only JSON, and end with Ricochet, which has the most open design.
 
-## Planned for later
-
-- **Curse removal** (requested by the author, 2026-12-30): a dedicated place to remove curses. Expensive, and it needs items as well as experience. Build it after item costs exist (Phase 7). Still to decide: a new block or part of an existing table, which items, and the price. Until then curses stay unremovable (D23).
-
 ## Log
 
 - **2026-12-30:** Researched the toolchain, wrote the architecture proposal. No code yet.
@@ -68,3 +70,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Phase 8 tried by the author, tier colours and slot rules added, merged. Six more enchantments. Fixed tests that failed at random because they did not wait for their chunks.
 - **2026-12-30:** Six enchantments merged. Phase 9 started with a dedicated server and performance.
 - **2026-12-30:** Tested with 8 other mods, no problems found.
+- **2026-12-30:** Phase 9 merged. Added the Cleansing Altar.

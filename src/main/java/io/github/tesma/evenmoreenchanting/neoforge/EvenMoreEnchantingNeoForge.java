@@ -1,6 +1,7 @@
 package io.github.tesma.evenmoreenchanting.neoforge;
 
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
+import io.github.tesma.evenmoreenchanting.neoforge.cleansing.ModCleansing;
 import io.github.tesma.evenmoreenchanting.neoforge.config.ProgressionConfig;
 import io.github.tesma.evenmoreenchanting.neoforge.effect.ModEnchantmentEffects;
 import io.github.tesma.evenmoreenchanting.neoforge.table.ModTables;
@@ -16,6 +17,7 @@ public final class EvenMoreEnchantingNeoForge {
     public EvenMoreEnchantingNeoForge(IEventBus modBus, ModContainer container) {
         ModDataComponents.REGISTER.register(modBus);
         ModTables.register(modBus);
+        ModCleansing.register(modBus);
         ModEnchantmentEffects.register(modBus);
         modBus.addListener(ProgressionData::register);
         container.registerConfig(ModConfig.Type.SYNCED, ProgressionConfig.SPEC);

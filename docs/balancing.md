@@ -58,6 +58,10 @@ Files: [`enchantment/`](../src/main/resources/data/evenmoreenchanting/enchantmen
 | Night Vision | `worn_effect`: the effect the wearer gets, for example `minecraft:night_vision` |
 | All | `max_level`, and `supported_items` for which items accept it |
 
+## Removing curses
+
+File: [`curse_removal.json`](../src/main/resources/data/evenmoreenchanting/data_maps/enchantment/curse_removal.json). Each entry has `cost` in XP and `items`, as above. `#minecraft:curse` is the price for every curse without its own entry, such as those from other mods, and has to stay first.
+
 ## Tables, recovery and transfer
 
 These are settings, so they change without touching code. In development the file is `run/config/evenmoreenchanting-synced.toml`; on a server it is in the `config` folder.
