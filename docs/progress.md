@@ -1,11 +1,11 @@
 # Progress
 
-**Current phase:** 10, release. The file for 0.1.0-beta is ready, waiting for the author.
+**Current phase:** 10, release. The file for 0.1.0-beta is ready to upload.
 
 - [x] Version, icon, licence and links in the file, and a settings button in the mod list
 - [x] The finished file tested in a clean game, on a dedicated server and with 8 other mods
 - [x] README with screenshots, changelog, [text for the download page](download-page.md)
-- [ ] Accepted by the author
+- [x] Accepted by the author
 - [ ] Uploaded by the author
 
 Phase 9, compatibility, is done. Results are in [compatibility.md](compatibility.md).

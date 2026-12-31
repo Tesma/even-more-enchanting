@@ -143,7 +143,7 @@ A block of its own. Each curse costs 2000 XP and 1 Totem of Undying, and nothing
 - Prices are in the data map `curse_removal`. The entry for the tag `#minecraft:curse` is the price of curses from other mods.
 - Curses are red in every rune circle. They used to be green like any enchantment at its maximum level.
 
-### D31. The first release is 0.1.0-beta: Proposed
+### D31. The first release is 0.1.0-beta: Accepted
 NeoForge for 26.4.1 is itself a beta, and D1 rules out a stable release on it. Prices have not been tried in a long game either.
 - The file name says which loader and Minecraft version it is for: `evenmoreenchanting-neoforge-26.4.1-0.1.0-beta.jar`.
 - The author uploads it. Text for the download page: [download-page.md](download-page.md).
