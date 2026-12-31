@@ -1,11 +1,14 @@
 # Placeholders in this file are filled in from gradle.properties during the build.
 license="${mod_license}"
+issueTrackerURL="${mod_issues_url}"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
+displayURL="${mod_url}"
+iconFile="evenmoreenchanting_icon.png"
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]

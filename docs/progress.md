@@ -1,10 +1,12 @@
 # Progress
 
-**Current phase:** curse removal, requested by the author. Accepted by the author and merged.
+**Current phase:** 10, release. The file for 0.1.0-beta is ready, waiting for the author.
 
-- [x] Cleansing Altar with its screen, prices and recipe (D30)
-- [x] Game tests, and tried in the real client
-- [x] Accepted by the author
+- [x] Version, icon, licence and links in the file, and a settings button in the mod list
+- [x] The finished file tested in a clean game, on a dedicated server and with 8 other mods
+- [x] README with screenshots, changelog, [text for the download page](download-page.md)
+- [ ] Accepted by the author
+- [ ] Uploaded by the author
 
 Phase 9, compatibility, is done. Results are in [compatibility.md](compatibility.md).
 
@@ -17,7 +19,6 @@ Not tested yet: other mods on a dedicated server, several real players at once, 
 
 ## Known issues
 
-- **GitHub build never starts:** every run so far stayed queued without getting a runner. On 2026-12-30 GitHub reported problems with Actions, the likely cause. Until it works, `gradlew build` and `gradlew runGameTestServer` must pass locally before merging into `main`. Fix before accepting outside contributions or releasing.
 - **Do not use `Player#totalExperience` to check what a player can afford:** spending levels does not lower it. Calculate from the current level and progress instead.
 - **NeoForge renamed its config types:** `SERVER` is now `SYNCED` and `COMMON` is now `LOCAL`. The documentation site still uses the old names.
 
@@ -71,3 +72,4 @@ Two adjustments to the original brief:
 - **2026-12-30:** Six enchantments merged. Phase 9 started with a dedicated server and performance.
 - **2026-12-30:** Tested with 8 other mods, no problems found.
 - **2026-12-30:** Phase 9 merged. Added the Cleansing Altar.
+- **2026-12-30:** Phase 10: prepared 0.1.0-beta. The GitHub build works again.

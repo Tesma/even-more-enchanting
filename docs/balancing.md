@@ -2,7 +2,7 @@
 
 ## Enchantment prices, tiers and prerequisites
 
-File: [`progression.json`](../src/main/resources/data/evenmoreenchanting/data_maps/enchantment/progression.json). It lists our own enchantments and every vanilla enchantment except curses.
+File: [`progression.json`](../src/main/resources/data/evenmoreenchanting/data_maps/enchantment/progression.json). It lists our own enchantments and every vanilla one. Curses are only listed for their icon.
 
 ```json
 "minecraft:fortune": {
@@ -64,7 +64,7 @@ File: [`curse_removal.json`](../src/main/resources/data/evenmoreenchanting/data_
 
 ## Tables, recovery and transfer
 
-These are settings, so they change without touching code. In development the file is `run/config/evenmoreenchanting-synced.toml`; on a server it is in the `config` folder.
+These are settings, so they change without touching code. In the game they are in the mod list under **Config**. In development the file is `run/config/evenmoreenchanting-synced.toml`; on a server it is in the `config` folder.
 
 | Section | Settings |
 |---|---|

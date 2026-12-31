@@ -39,7 +39,8 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    // Players see this name, so it says which loader and Minecraft version it is for.
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
 }
 
 // Mojang ships Java 25 to end users in 26.4.1, so mods should target Java 25.
@@ -157,6 +158,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_version            : mod_version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
+            mod_url                : mod_url,
+            mod_issues_url         : mod_issues_url,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -168,6 +171,13 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+
+// The MIT licence asks for its text to be part of every copy.
+tasks.named('jar', Jar).configure {
+    from('LICENSE') {
+        rename 'LICENSE', "LICENSE_${mod_id}"
+    }
+}
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
