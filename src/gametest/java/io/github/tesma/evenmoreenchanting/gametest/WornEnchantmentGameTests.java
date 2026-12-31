@@ -18,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
@@ -52,7 +53,8 @@ final class WornEnchantmentGameTests {
             "night_vision_lasts_while_worn", WornEnchantmentGameTests::nightVisionLastsWhileWorn,
             "night_vision_leaves_potions_alone", WornEnchantmentGameTests::nightVisionLeavesPotionsAlone,
             "aqua_infinity_prevents_drowning", WornEnchantmentGameTests::aquaInfinityPreventsDrowning,
-            "wings_allow_flying_while_worn", WornEnchantmentGameTests::wingsAllowFlyingWhileWorn);
+            "wings_allow_flying_while_worn", WornEnchantmentGameTests::wingsAllowFlyingWhileWorn,
+            "ricochet_works_between_players", WornEnchantmentGameTests::ricochetWorksBetweenPlayers);
 
     private WornEnchantmentGameTests() {}
 
@@ -189,6 +191,28 @@ final class WornEnchantmentGameTests {
         tick(player);
         helper.assertFalse(player.mayFly() || player.getAbilities().flying, "Still flies after taking it off");
         leave(helper, player);
+        helper.succeed();
+    }
+
+    private static void ricochetWorksBetweenPlayers(GameTestHelper helper) {
+        ServerPlayer blocker = player(helper);
+        ServerPlayer attacker = player(helper);
+        attacker.snapTo(blocker.position().add(0, 0, 2), 180, 0);
+        for (int level = 0; level <= 1; level++) {
+            blocker.setItemSlot(EquipmentSlot.MAINHAND, enchanted(helper, Items.SHIELD, key("ricochet"), level));
+            blocker.startUsingItem(InteractionHand.MAIN_HAND);
+            attacker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+            // Long enough to raise the shield, and for the attack to reach its full strength.
+            for (int tick = 0; tick < 30; tick++) {
+                tick(blocker);
+                tick(attacker);
+            }
+            attacker.attack(blocker);
+            helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
+            helper.assertValueEqual(attacker.getHealth() < attacker.getMaxHealth(), level > 0, "attacker was hurt with Ricochet " + level);
+        }
+        leave(helper, blocker);
+        leave(helper, attacker);
         helper.succeed();
     }
 
