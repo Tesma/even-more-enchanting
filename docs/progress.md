@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 9, compatibility. Results are in [compatibility.md](compatibility.md).
+**Current phase:** 9, compatibility. Done and merged. Results are in [compatibility.md](compatibility.md).
 
 - [x] Dedicated server with a separate client
 - [x] Ricochet between two players (game test)
