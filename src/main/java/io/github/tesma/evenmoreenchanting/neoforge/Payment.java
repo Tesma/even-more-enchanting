@@ -21,7 +21,7 @@ public final class Payment {
     }
 
     /** The price this player really pays. */
-    static ActionResult priceFor(Player player, ActionResult result) {
+    public static ActionResult priceFor(Player player, ActionResult result) {
         return result instanceof Allowed allowed ? priceFor(player, allowed) : result;
     }
 
@@ -30,7 +30,7 @@ public final class Payment {
     }
 
     /** The caller must have checked the price against {@link #budget}. */
-    static void take(ServerPlayer player, Allowed price) {
+    public static void take(ServerPlayer player, Allowed price) {
         PlayerExperience.spend(player, price.points());
         for (ItemCost cost : price.items()) {
             takeItems(player.getInventory(), cost);

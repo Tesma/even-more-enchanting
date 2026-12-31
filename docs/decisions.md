@@ -87,7 +87,7 @@ Sword to sword, helmet to helmet. Kinds come from item tags, so tools from other
 
 ### D23. Limits that protect the tree: Provisional
 An enchantment cannot be recovered while another one on the item requires it. Otherwise players could buy Unbreaking to unlock Mending and then sell it back. Transferring it away is allowed, because that costs experience instead of returning it.
-Curses cannot be removed or moved. The enchantment tag `evenmoreenchanting:not_removable` controls this.
+Tables cannot remove or move curses. The enchantment tag `evenmoreenchanting:not_removable` controls this. Only the Cleansing Altar removes them (D30).
 
 ### D24. Hard conflicts: Accepted by the author
 A normal conflict comes from the enchantment itself and the Forbidden table ignores it. A hard conflict is our own rule and applies at every table. Silk Touch has one with Fortune and with Auto Smelter; Fortune and Auto Smelter work together.
@@ -134,3 +134,11 @@ If the mod Enchantment Descriptions (`enchdesc`) is installed, our text on items
 - Night Vision renews a hidden effect, so it survives milk, does not flicker, and disappears with the helmet. Potions are left alone.
 - Wings also prevent fall damage while worn, as NeoForge's flight attribute does.
 - Wings and Dolphinism use attributes of NeoForge in their files. A Fabric version would need a replacement.
+
+### D30. The Cleansing Altar removes curses: Accepted by the author, balance provisional
+A block of its own. Each curse costs 2000 XP and 1 Totem of Undying, and nothing is refunded. Crafted from 4 Crying Obsidian, 2 Blocks of Gold and 1 Golden Apple.
+- **No item slot:** armour with Curse of Binding cannot be taken off, so it could never be put into one. The altar works on everything the player carries and wears.
+- Removing takes two clicks, as in the tables. Other enchantments and their recorded payments stay.
+- Enchanted books cannot be cleansed, and curses can still not be bought or moved.
+- Prices are in the data map `curse_removal`. The entry for the tag `#minecraft:curse` is the price of curses from other mods.
+- Curses are red in every rune circle. They used to be green like any enchantment at its maximum level.

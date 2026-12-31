@@ -32,6 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -68,6 +69,8 @@ final class EnchantmentTree extends AbstractWidget {
     private enum State {
         /** At its maximum level. */
         COMPLETE,
+        /** A curse the item has. */
+        CURSED("locked"),
         /** Has some levels. */
         OWNED,
         /** Can be bought, or only the payment is missing. */
@@ -77,7 +80,15 @@ final class EnchantmentTree extends AbstractWidget {
         /** Another enchantment on the item rules it out. */
         RULED_OUT;
 
-        private final Identifier sprite = texture("enchanting_table/node_" + name().toLowerCase(Locale.ROOT));
+        private final Identifier sprite;
+
+        State() {
+            sprite = texture("enchanting_table/node_" + name().toLowerCase(Locale.ROOT));
+        }
+
+        State(String sprite) {
+            this.sprite = texture("enchanting_table/node_" + sprite);
+        }
     }
 
     private final Function<Offer, List<Component>> describe;
@@ -170,7 +181,9 @@ final class EnchantmentTree extends AbstractWidget {
             node.flashStart = Util.getMillis();
         }
         node.level = level;
-        if (level > 0) {
+        if (level > 0 && offer.enchantment().is(EnchantmentTags.CURSE)) {
+            node.state = State.CURSED;
+        } else if (level > 0) {
             node.state = level >= offer.enchantment().value().getMaxLevel() ? State.COMPLETE : State.OWNED;
         } else if (isRuledOut.test(offer)) {
             node.state = State.RULED_OUT;
@@ -421,6 +434,10 @@ final class EnchantmentTree extends AbstractWidget {
                 extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 4, complete ? 0xFF35701F : 0xFF8A6428);
                 extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, complete ? GREEN : GOLD);
             }
+            case CURSED -> {
+                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 4, 0xFF6B1F1F);
+                extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, RED);
+            }
             case AVAILABLE -> {
                 extractStroke(graphics, fromX, fromY, node.x, node.y, start, end, 2, 0xFF23606F);
                 int flow = (int) (Util.getMillis() / 60 % 12);
@@ -517,7 +534,7 @@ final class EnchantmentTree extends AbstractWidget {
         graphics.fill(left, top, left + maxLevel * 5 + 1, top + 6, 0xFF0C0B10);
         for (int i = 0; i < maxLevel; i++) {
             int x = left + 1 + i * 5;
-            graphics.fill(x, top + 1, x + 4, top + 5, i >= node.level ? 0xFF3A3745 : node.state == State.COMPLETE ? GREEN : GOLD);
+            graphics.fill(x, top + 1, x + 4, top + 5, i >= node.level ? 0xFF3A3745 : node.state == State.COMPLETE ? GREEN : node.state == State.CURSED ? RED : GOLD);
         }
     }
 

@@ -32,7 +32,7 @@
   "gui.evenmoreenchanting.price": "%s XP",
   "evenmoreenchanting.refusal.wrong_table": "This table cannot do this",
   "evenmoreenchanting.refusal.not_present": "The item does not have %s",
-  "evenmoreenchanting.refusal.not_removable": "%s cannot be removed",
+  "evenmoreenchanting.refusal.not_removable": "%s cannot be removed here",
   "evenmoreenchanting.refusal.still_required": "%s is still required by %s",
   "evenmoreenchanting.refusal.no_target": "Needs an item in the second slot",
   "evenmoreenchanting.refusal.different_kind": "Enchantments only move between items of the same kind",
@@ -137,5 +137,12 @@
   "enchantment.evenmoreenchanting.wings": "Wings",
   "enchantment.evenmoreenchanting.wings.desc": "You can fly as in Creative mode. Press jump twice to take off.",
   "enchantment.evenmoreenchanting.dolphinism": "Dolphinism",
-  "enchantment.evenmoreenchanting.dolphinism.desc": "You swim faster."
+  "enchantment.evenmoreenchanting.dolphinism.desc": "You swim faster.",
+  "block.evenmoreenchanting.cleansing_altar": "Cleansing Altar",
+  "evenmoreenchanting.cleansing": "Removing %s",
+  "gui.evenmoreenchanting.cleansing.nothing": "Nothing you carry or wear is cursed",
+  "gui.evenmoreenchanting.cleansing.curses": "Curses",
+  "gui.evenmoreenchanting.cleansing.curses.tooltip": "You carry or wear %s cursed items, with %s curses in total.",
+  "gui.evenmoreenchanting.cleansing.worn": "%s (worn)",
+  "gui.evenmoreenchanting.cleansing.more": "More cursed items"
 }

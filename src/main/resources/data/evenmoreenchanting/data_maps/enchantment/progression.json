@@ -474,6 +474,22 @@
         "base": 200,
         "per_level_above_first": 200
       }
+    },
+    "minecraft:binding_curse": {
+      "icon": "minecraft:lead",
+      "tier": 2,
+      "cost": {
+        "base": 0
+      },
+      "enabled": false
+    },
+    "minecraft:vanishing_curse": {
+      "icon": "minecraft:ender_pearl",
+      "tier": 2,
+      "cost": {
+        "base": 0
+      },
+      "enabled": false
     }
   }
 }

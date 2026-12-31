@@ -1,6 +1,7 @@
 package io.github.tesma.evenmoreenchanting.neoforge.client;
 
 import io.github.tesma.evenmoreenchanting.EvenMoreEnchanting;
+import io.github.tesma.evenmoreenchanting.neoforge.cleansing.ModCleansing;
 import io.github.tesma.evenmoreenchanting.neoforge.table.ModTables;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.neoforged.api.distmarker.Dist;
@@ -19,6 +20,9 @@ public final class EvenMoreEnchantingClient {
         NeoForge.EVENT_BUS.addListener(ItemDescriptionTooltips::onTooltip);
         // The game links a screen to its menu by giving both the same id.
         modBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.MENU_SCREEN,
-                screens -> screens.register(ModTables.MENU.getId(), TieredEnchantingScreen.CONSTRUCTOR)));
+                screens -> {
+                    screens.register(ModTables.MENU.getId(), TieredEnchantingScreen.CONSTRUCTOR);
+                    screens.register(ModCleansing.MENU.getId(), CleansingAltarScreen.CONSTRUCTOR);
+                }));
     }
 }

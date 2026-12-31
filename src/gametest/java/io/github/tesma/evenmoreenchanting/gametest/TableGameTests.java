@@ -150,7 +150,7 @@ final class TableGameTests {
         helper.succeed();
     }
 
-    private static void crafts(GameTestHelper helper, Item result, Item... grid) {
+    static void crafts(GameTestHelper helper, Item result, Item... grid) {
         List<ItemStack> items = new ArrayList<>();
         for (Item item : grid) {
             items.add(item == null ? ItemStack.EMPTY : new ItemStack(item));

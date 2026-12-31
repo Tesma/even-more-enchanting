@@ -34,12 +34,14 @@ One Gradle module for now (D2). `<root>` is `io.github.tesma.evenmoreenchanting`
 │   ├── tree/        Arranges enchantments as a tree and places them on rings
 │   ├── ledger/      What was paid, per enchantment and level; recovery calculation
 │   ├── transfer/    Rules for recovery and transfer
+│   ├── cleansing/   Price and rules for removing curses
 │   ├── table/       The four tables, what a table can do, bookshelf rule
 │   └── xp/          Conversion between XP points and XP levels
 ├── neoforge/        Mod entry point, registration, data maps, commands, applying upgrades
 │   ├── config/      Config files
 │   ├── effect/      Behaviour of our enchantments (Ricochet, life steal, auto smelting)
 │   ├── table/       Table block and menu; calls core, holds no rules
+│   ├── cleansing/   The Cleansing Altar: block, menu, removing curses
 │   └── client/      Screens, tooltips. Never loaded on a dedicated server
 ├── compat/          One class per optional integration
 └── datagen/         Generates JSON: enchantments, tags, recipes, lang

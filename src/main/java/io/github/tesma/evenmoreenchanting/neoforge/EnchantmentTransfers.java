@@ -32,9 +32,7 @@ public final class EnchantmentTransfers {
     public static ActionResult recover(ServerPlayer player, ItemStack item, Holder<Enchantment> enchantment, TableCapabilities table) {
         ActionResult result = checkRecovery(player, item, enchantment, table);
         if (result instanceof Allowed allowed) {
-            EnchantmentLedger remaining = EnchantedItems.ledger(item).without(key(enchantment));
-            EnchantedItems.setLevel(item, enchantment, 0);
-            EnchantedItems.setLedger(item, remaining);
+            EnchantedItems.remove(item, enchantment);
             PlayerExperience.give(player, allowed.points());
         }
         return result;

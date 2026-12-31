@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:golden_apple",
+    "G": "minecraft:gold_block",
+    "C": "minecraft:crying_obsidian"
+  },
+  "pattern": [
+    "C C",
+    "GAG",
+    "C C"
+  ],
+  "result": {
+    "id": "evenmoreenchanting:cleansing_altar"
+  }
+}
