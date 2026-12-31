@@ -226,7 +226,9 @@ final class WornEnchantmentGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setNoGravity(true);
-        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BlockPos.ZERO).above(60)));
+        // New players look in a random direction, and a shield only blocks what is in front.
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BlockPos.ZERO).above(60)), 0, 0);
+        player.setYHeadRot(0);
         player.connection.markClientLoaded();
         return player;
     }
