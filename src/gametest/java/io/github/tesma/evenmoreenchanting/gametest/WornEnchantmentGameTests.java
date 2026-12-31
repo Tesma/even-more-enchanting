@@ -18,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
@@ -52,7 +53,8 @@ final class WornEnchantmentGameTests {
             "night_vision_lasts_while_worn", WornEnchantmentGameTests::nightVisionLastsWhileWorn,
             "night_vision_leaves_potions_alone", WornEnchantmentGameTests::nightVisionLeavesPotionsAlone,
             "aqua_infinity_prevents_drowning", WornEnchantmentGameTests::aquaInfinityPreventsDrowning,
-            "wings_allow_flying_while_worn", WornEnchantmentGameTests::wingsAllowFlyingWhileWorn);
+            "wings_allow_flying_while_worn", WornEnchantmentGameTests::wingsAllowFlyingWhileWorn,
+            "ricochet_works_between_players", WornEnchantmentGameTests::ricochetWorksBetweenPlayers);
 
     private WornEnchantmentGameTests() {}
 
@@ -192,6 +194,28 @@ final class WornEnchantmentGameTests {
         helper.succeed();
     }
 
+    private static void ricochetWorksBetweenPlayers(GameTestHelper helper) {
+        ServerPlayer blocker = player(helper);
+        ServerPlayer attacker = player(helper);
+        attacker.snapTo(blocker.position().add(0, 0, 2), 180, 0);
+        for (int level = 0; level <= 1; level++) {
+            blocker.setItemSlot(EquipmentSlot.MAINHAND, enchanted(helper, Items.SHIELD, key("ricochet"), level));
+            blocker.startUsingItem(InteractionHand.MAIN_HAND);
+            attacker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+            // Long enough to raise the shield, and for the attack to reach its full strength.
+            for (int tick = 0; tick < 30; tick++) {
+                tick(blocker);
+                tick(attacker);
+            }
+            attacker.attack(blocker);
+            helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
+            helper.assertValueEqual(attacker.getHealth() < attacker.getMaxHealth(), level > 0, "attacker was hurt with Ricochet " + level);
+        }
+        leave(helper, blocker);
+        leave(helper, attacker);
+        helper.succeed();
+    }
+
     /** The game only updates players who are connected, so the tests do it. */
     private static void tick(ServerPlayer player) {
         player.tickCount++;
@@ -202,7 +226,9 @@ final class WornEnchantmentGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setNoGravity(true);
-        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BlockPos.ZERO).above(60)));
+        // New players look in a random direction, and a shield only blocks what is in front.
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BlockPos.ZERO).above(60)), 0, 0);
+        player.setYHeadRot(0);
         player.connection.markClientLoaded();
         return player;
     }

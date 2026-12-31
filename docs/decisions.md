@@ -118,7 +118,7 @@ Replaces the indented list, at the author's request (2026-12-30). The item is in
 
 ### D28. Descriptions on items need Shift: Provisional
 The tables always explain enchantments. On items, holding Shift shows the descriptions, because long tooltips get in the way. Each player can choose always, with Shift, or never in the client config.
-If the mod Enchantment Descriptions (`enchdesc`) is installed, our text on items turns itself off (D4). This has not been tested with that mod.
+If the mod Enchantment Descriptions (`enchdesc`) is installed, our text on items turns itself off (D4). Tested with version 26.4.1.1.
 
 ### D29. Six more enchantments: Accepted by the author, balance provisional
 | Enchantment | Items | Levels | Tier | XP | Also needs |
