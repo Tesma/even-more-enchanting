@@ -1,0 +1,34 @@
+{
+  "description": {
+    "translate": "enchantment.evenmoreenchanting.blade_knowledge"
+  },
+  "supported_items": "#minecraft:swords",
+  "weight": 1,
+  "max_level": 3,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 70,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:mob_experience": [
+      {
+        "effect": {
+          "type": "minecraft:multiply",
+          "factor": {
+            "type": "minecraft:linear",
+            "base": 1.25,
+            "per_level_above_first": 0.25
+          }
+        }
+      }
+    ]
+  }
+}

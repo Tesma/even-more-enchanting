@@ -35,6 +35,67 @@
         }
       ]
     },
+    "evenmoreenchanting:blade_knowledge": {
+      "icon": "minecraft:knowledge_book",
+      "tier": 3,
+      "cost": {
+        "base": 500,
+        "per_level_above_first": 500
+      }
+    },
+    "evenmoreenchanting:handling": {
+      "icon": "minecraft:golden_sword",
+      "tier": 2,
+      "cost": {
+        "base": 300,
+        "per_level_above_first": 300
+      }
+    },
+    "evenmoreenchanting:night_vision": {
+      "icon": "minecraft:golden_carrot",
+      "tier": 3,
+      "cost": {
+        "base": 800
+      }
+    },
+    "evenmoreenchanting:aqua_infinity": {
+      "icon": "minecraft:conduit",
+      "tier": 4,
+      "cost": {
+        "base": 2000
+      },
+      "requires": [
+        {
+          "enchantment": "minecraft:respiration",
+          "level": 3
+        },
+        {
+          "enchantment": "minecraft:aqua_affinity",
+          "level": 1
+        }
+      ]
+    },
+    "evenmoreenchanting:wings": {
+      "icon": "minecraft:elytra",
+      "tier": 4,
+      "cost": {
+        "base": 4000
+      },
+      "items": [
+        {
+          "item": "minecraft:elytra",
+          "count": 1
+        }
+      ]
+    },
+    "evenmoreenchanting:dolphinism": {
+      "icon": "minecraft:dolphin_spawn_egg",
+      "tier": 3,
+      "cost": {
+        "base": 400,
+        "per_level_above_first": 400
+      }
+    },
     "minecraft:aqua_affinity": {
       "icon": "minecraft:turtle_helmet",
       "tier": 1,

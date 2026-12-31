@@ -31,6 +31,7 @@ final class GameTestRegistration {
         tests.putAll(TableGameTests.TESTS);
         tests.putAll(TransferGameTests.TESTS);
         tests.putAll(NewEnchantmentGameTests.TESTS);
+        tests.putAll(WornEnchantmentGameTests.TESTS);
         return tests;
     }
 

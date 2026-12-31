@@ -94,6 +94,10 @@ The client never sends a cost or a level. It sends an intention, and the server 
 | Ricochet | `LivingShieldBlockEvent` | Gives blocked damage and source; also fires when the player is *not* blocking, so check `getBlocked()` |
 | Auto Smelter | `BlockDropsEvent` | Sees the final drops and can change the experience, which a loot modifier cannot |
 | Indestructible | Vanilla effect `minecraft:item_damage` with `minecraft:set` | No Java needed |
+| Blade Knowledge | Vanilla effect `minecraft:mob_experience` | No Java needed |
+| Handling, Dolphinism, Wings | Vanilla effect `minecraft:attributes` with `minecraft:attack_speed`, `neoforge:swim_speed`, `neoforge:creative_flight` | No Java needed |
+| Aqua Infinity | `LivingBreatheEvent` | |
+| Night Vision | `PlayerTickEvent.Post`, `LivingEquipmentChangeEvent` | Renewed regularly instead of endless, so removing the mod leaves nothing behind |
 | Ledger on grindstone | `GrindstoneEvent.OnPlaceItem` / `OnTakeItem` | |
 | Bookshelf power | `getEnchantPowerBonus` on the block | Respects modded bookshelves |
 | Tool categories | `Tags.Items` tool tags and `ItemAbility` | No checks against Java classes |

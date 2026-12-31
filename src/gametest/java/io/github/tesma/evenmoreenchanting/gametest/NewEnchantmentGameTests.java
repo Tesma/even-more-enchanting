@@ -41,7 +41,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,8 +73,6 @@ final class NewEnchantmentGameTests {
             Map.entry("ricochet_returns_arrows_once", NewEnchantmentGameTests::ricochetReturnsArrowsOnce));
 
     private static final int ROW_LENGTH = 9;
-    /** Tests run next to each other, so one that ends must not stop a chunk that another one still needs. */
-    private static final Map<ChunkPos, Integer> CHUNK_USERS = new HashMap<>();
 
     private NewEnchantmentGameTests() {}
 
@@ -224,14 +221,14 @@ final class NewEnchantmentGameTests {
         Mob attacker = mob(helper, EntityTypes.IRON_GOLEM, 2);
         Mob normalBlocker = blocker(helper, false);
         Mob otherAttacker = mob(helper, EntityTypes.IRON_GOLEM, 2);
-        helper.runAfterDelay(10, () -> {
+        RunningChunks.start(helper, row(helper)).thenExecuteAfter(16, () -> {
             hit(helper, attacker, blocker);
             helper.assertValueEqual(blocker.getHealth(), blocker.getMaxHealth(), "health of the blocker");
             assertClose(helper, attacker.getHealth(), attacker.getMaxHealth() - 8 * 0.25F, "health of the attacker");
             hit(helper, otherAttacker, normalBlocker);
             helper.assertValueEqual(otherAttacker.getHealth(), otherAttacker.getMaxHealth(), "health without the enchantment");
-            helper.succeed();
-        });
+            RunningChunks.release(helper, row(helper));
+        }).thenSucceed();
     }
 
     private static void hit(GameTestHelper helper, LivingEntity attacker, LivingEntity target) {
@@ -239,7 +236,6 @@ final class NewEnchantmentGameTests {
     }
 
     private static void ricochetReturnsArrowsOnce(GameTestHelper helper) {
-        setRowLoaded(helper, true);
         Mob blocker = blocker(helper, true);
         Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
         Arrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
@@ -253,7 +249,6 @@ final class NewEnchantmentGameTests {
     }
 
     private static void ricochetReturnsTridents(GameTestHelper helper, boolean loyalty) {
-        setRowLoaded(helper, true);
         Mob blocker = blocker(helper, true);
         Mob shooter = mob(helper, EntityTypes.IRON_GOLEM, 7);
         ItemStack item = loyalty ? enchanted(helper, Items.TRIDENT, Enchantments.LOYALTY, 3) : new ItemStack(Items.TRIDENT);
@@ -268,7 +263,6 @@ final class NewEnchantmentGameTests {
 
     /** A player blocks, because only players make projectiles collectable. */
     private static void returnedProjectilesStayUncollectable(GameTestHelper helper) {
-        setRowLoaded(helper, true);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setNoGravity(true);
@@ -298,11 +292,8 @@ final class NewEnchantmentGameTests {
 
     /** Throws once everything along the row is being updated and the shield is up, then checks the result 30 ticks later. */
     private static void throwThenCheck(GameTestHelper helper, AbstractArrow projectile, LivingEntity shooter, LivingEntity target, Runnable check) {
-        helper.startSequence()
-                .thenIdle(10)
-                .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().isPositionEntityTicking(pos(helper, -1))
-                        && helper.getLevel().isPositionEntityTicking(pos(helper, ROW_LENGTH)), "The chunks are not running yet"))
-                .thenExecuteAfter(6, () -> {
+        RunningChunks.start(helper, row(helper))
+                .thenExecuteAfter(16, () -> {
                     Vec3 start = shooter.getEyePosition().add(-2, 0, 0);
                     Vec3 path = target.getEyePosition().subtract(start);
                     projectile.setPos(start);
@@ -310,18 +301,13 @@ final class NewEnchantmentGameTests {
                     helper.getLevel().addFreshEntity(projectile);
                 })
                 .thenExecuteAfter(30, check)
-                .thenExecute(() -> setRowLoaded(helper, false))
+                .thenExecute(() -> RunningChunks.release(helper, row(helper)))
                 .thenSucceed();
     }
 
-    /** The row is longer than the test area, so part of it can be in a chunk that is not running. */
-    private static void setRowLoaded(GameTestHelper helper, boolean loaded) {
-        for (int distance : new int[] {-1, ROW_LENGTH}) {
-            BlockPos pos = pos(helper, distance);
-            ChunkPos chunk = ChunkPos.containing(pos);
-            int users = CHUNK_USERS.merge(chunk, loaded ? 1 : -1, Integer::sum);
-            helper.getLevel().setChunkForced(chunk.x(), chunk.z(), users > 0);
-        }
+    /** Both ends, because the row is longer than the test area and can be in two chunks. */
+    private static BlockPos[] row(GameTestHelper helper) {
+        return new BlockPos[] {pos(helper, -1), pos(helper, ROW_LENGTH)};
     }
 
     /** A mob that holds up a shield and looks towards the other mobs. */
